@@ -1,0 +1,140 @@
+# Cleave
+
+**Incremental ETL for black-box transforms, driven by split probing.**
+
+Most ETL jobs rerun every step on the whole dataset each time the source changes, even
+when only a few rows changed. Existing incremental systems avoid that, but they need
+something the typical ETL script does not provide: a query plan they can analyse (SQL
+view maintenance, differential dataflow), a change log from the source (CDC), or hand-written
+merge logic (dbt incremental models, opt-in incremental decorators).
+
+Cleave needs none of these. It treats each transform as an opaque Python function from
+table to table and **runs it on random splits of real input** to find out how it can be
+refreshed:
+
+| class | identity that held on every probe split | how Cleave refreshes it |
+|---|---|---|
+| `row` | `f(A + B) == f(A) + f(B)` for any row split | run `f` on inserted rows and on deleted rows only |
+| `key(k)` | the same, for splits that keep each value of `k` whole | rerun `f` only on the groups whose key changed |
+| `global` | neither held, or `f` is not deterministic | rerun `f` in full |
+
+Tables are bags of rows (`+` keeps duplicates). Changes flow between stages as signed bags
+(rows to add, rows to remove), so a chain of black-box steps becomes an incremental
+pipeline. The probe gives evidence, not proof, so Cleave also **audits**: with a set
+probability it runs a stage in full, compares, and demotes the stage to `global` if the
+results disagree.
+
+Code, data generator, raw results and the paper are all in this repository.
+
+```
+ source export (CSV / Parquet / DataFrame)
+        │  row hashes; compared with the last snapshot
+        ▼
+ Δsource = (+inserted, −deleted)
+        │
+        ▼
+ ┌──────────────┐ row     ┌──────────────┐ key(route)   ┌──────────────┐ global
+ │ clean        │────────▶│ route_stats  │─────────────▶│ cost_share   │──────▶ output
+ │ f(+I) − f(D) │  Δ rows │ f(T'|K)−f(T|K)│  Δ rows      │ diff(f(T'),·)│
+ └──────────────┘         └──────────────┘              └──────────────┘
+   each class was found by probing; nothing was declared
+```
+
+## Results (one machine, synthetic data; see [results/summary.md](results/summary.md))
+
+1,000,000 source rows, three stages (clean → per-route stats → share of total), median of
+3 refreshes, 4 vCPU Xeon @ 2.30 GHz, pandas 3.0.5, polars 2.2.0, Python 3.13.18.
+
+| pipeline | rows changed | Cleave refresh | full recompute |
+|---|---|---|---|
+| per-row cleaning | 0.01% | 0.723 s | 3.360 s |
+| per-row cleaning | 1% | 1.060 s | 3.260 s |
+| per-row cleaning | 10% | 1.357 s | 3.544 s |
+| vectorized only | 0.01% | 0.751 s | 0.597 s |
+| vectorized only | 1% | 0.940 s | 0.551 s |
+
+- When the cleaning step does per-row Python work, Cleave refreshed faster than a full
+  recompute at every change rate tested.
+- When every step is cheap vectorized pandas, Cleave was **slower**. Hashing the whole source
+  to find what changed costs more than just recomputing.
+- 47 of 48 incremental outputs were bag-identical to a full recompute. The one difference
+  was two routes with the same dollar total: summing floats in a different row order
+  broke their rank tie differently (details in the paper, §6.3).
+- On a suite of 26 labelled transforms × 5 seeds, the probe picked the exact class in
+  130 of 130 runs with duplicate injection, and 125 of 130 without it. All 5 misses were
+  unsafe (`drop_duplicates()` taken as row-local). I wrote that suite, so treat the score as
+  optimistic.
+
+![Figure 1: refresh time vs change rate for both pipelines](figures/fig1-runtime.png)
+
+## Quick start
+
+```bash
+git clone https://github.com/Flotrpy/Pipeline.git && cd Pipeline
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python examples/make_data.py data 200000
+cleave probe --pipeline examples/pipeline_logistics.py --input data/day1.csv
+cleave run --pipeline examples/pipeline_logistics.py --input data/day1.csv --output out/routes.csv
+cleave run --pipeline examples/pipeline_logistics.py --input data/day2.csv --output out/routes.csv
+```
+
+From Python:
+
+```python
+from cleave import Pipeline, Stage
+
+p = Pipeline([Stage("clean", clean), Stage("stats", route_stats), Stage("share", cost_share)],
+             audit_rate=0.05)
+p.load(".cleave/state.pkl")      # no-op on the first run
+report = p.run(todays_export)    # full on first run, incremental after
+p.save(".cleave/state.pkl")
+print(report.summary())
+```
+
+A transform is any function `DataFrame -> DataFrame`. You can skip probing for a stage
+with `Stage(name, fn, kind="key", key=("route",))`.
+
+## When to use it, and when not to
+
+Use it when the source is a full export with no change log, a few steps are expensive
+per row (parsing, normalization, lookups), and only a small part of the data changes
+between runs.
+
+Do not use it when every step is already a fast vectorized operation, since Cleave's change
+detection costs about as much as recomputing. Also not when transforms are random or read
+the clock, which Cleave detects and treats as `global`. And not when you need a proof that
+the refresh is correct: probing finds counterexamples, it cannot rule them out.
+
+## Reproduce the paper
+
+```bash
+python benchmarks/probe_suite.py     # classifier accuracy  -> results/probe_suite.json
+python benchmarks/runtime.py         # refresh timings      -> results/runtime.json (about 10 min)
+python benchmarks/summarize.py       # -> results/summary.md
+python benchmarks/figures.py         # -> figures/*.png|svg|pdf (light and dark)
+```
+
+## Repository layout
+
+```
+cleave/        library: bag algebra, probe, pipeline, CLI
+examples/      synthetic logistics data and an example pipeline file
+tests/         pytest suite
+benchmarks/    probe suite, runtime benchmark, figures, tie investigation
+results/       raw JSON from the runs quoted in the docs, plus summary.md
+figures/       paper figures (PNG 3200 px, SVG, PDF; light and dark) with alt text
+docs/          design spec, publishing guide
+paper/         paper source (Markdown, LaTeX) and PDF
+```
+
+## Documents
+
+- [Paper (PDF)](paper/cleave-paper.pdf) and [source](paper/cleave-paper.md)
+- [Design specification](docs/design.md)
+- [How to make a project like this public](docs/publishing.md)
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff)
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

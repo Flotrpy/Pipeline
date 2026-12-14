@@ -1,0 +1,17 @@
+@page { size: Letter; margin: 0.85in 0.9in; }
+body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #111; max-width: 46em; margin: auto; }
+header#title-block-header { text-align: left; border-bottom: 1px solid #ccc; padding-bottom: 0.8em; margin-bottom: 1em; }
+h1.title { font-size: 19pt; line-height: 1.25; margin: 0 0 0.3em; font-weight: 650; }
+p.author, p.date { margin: 0.1em 0; color: #333; }
+div.abstract { margin-top: 1em; font-size: 9.8pt; }
+div.abstract-title { font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; font-size: 8.5pt; color: #444; }
+h1 { font-size: 13pt; margin: 1.4em 0 0.4em; font-weight: 650; }
+h2 { page-break-after: avoid; font-size: 11pt; margin: 1.1em 0 0.3em; font-weight: 650; }
+table { border-collapse: collapse; margin: 0.8em 0; font-size: 9.3pt; }
+th, td { border-bottom: 1px solid #ddd; padding: 3px 8px; text-align: left; }
+th { border-bottom: 1.5px solid #888; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; }
+figure { margin: 1em 0; page-break-inside: avoid; }
+figure img { width: 86%; }
+figcaption { font-size: 9pt; color: #333; }
+a { color: #0b5394; }

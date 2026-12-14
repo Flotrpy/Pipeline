@@ -1,0 +1,408 @@
+---
+title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
+author: "florpty"
+date: "December 2026 · Preprint, not peer reviewed"
+abstract: |
+  Incremental view maintenance can refresh a derived table much faster than recomputing
+  it, but it needs an analysable query plan, a change log from the source, or
+  hand-written merge logic. Most small ETL jobs have none of these: they are Python
+  functions that turn one DataFrame into another and run against full exports. This paper
+  describes *split probing*. The method runs each black-box transform on random splits of a
+  sample of its real input and checks two bag identities. The identities that hold sort the
+  transform into one of three refresh classes: row-local, key-local (with the key it
+  found), or global. For each class there is a delta rule that needs no lineage and no
+  knowledge of the transform's code. Since probing gives evidence and not proof, the
+  pipeline also audits stages at a set rate and demotes any stage whose incremental output
+  differs from a full recompute. On a suite of 26 transforms with hand-labelled ground
+  truth, run with 5 seeds each, the probe chose the exact class in 130 of 130 runs. That
+  needed one fix found during the work: injecting duplicate rows into the probe sample.
+  Without it, 5 of 130 runs were unsafe. On a 1,000,000-row synthetic logistics export, a
+  three-stage pipeline whose first step does per-row Python cleaning refreshed in a median
+  0.723 s against 3.360 s for full recompute at a 0.01% change rate. A purely vectorized
+  version of the same pipeline was slower under Cleave (0.751 s against 0.597 s), because
+  hashing the source to find changes cost more than recomputing. 47 of 48 incremental
+  outputs were bag-identical to full recomputation. The one exception was a
+  floating-point tie, analysed in §6.3. Code, data generator and raw results are released
+  under Apache-2.0.
+---
+
+**Code, data and every result:** <https://github.com/Flotrpy/Pipeline> (project name: *Cleave*).
+
+# 1. Introduction
+
+An ETL (extract, transform, load) pipeline reads data from a source, reshapes it, and
+writes the result somewhere useful. The common way to keep the output current is to rerun
+the whole pipeline on each new export. That is simple and correct, but the cost grows with
+the size of the data rather than with the size of the change. If a 1,000,000-row export
+differs from yesterday's in 100 rows, nearly all the work is repeated.
+
+The database field solved this decades ago for *queries*: incremental view maintenance
+(IVM) derives, from a view's definition, a rule that turns input changes into output
+changes [1, 2, 3]. The rule comes from the operator algebra. A selection is maintained
+row by row; a group-by is maintained per group. That works when the transform *is* a
+query. In much day-to-day ETL it is not. It is a Python function that strips whitespace,
+parses dates, calls a regular expression, and groups by something. The tools that
+incrementalize such code either ask the author to state how (dbt incremental models,
+Palantir Foundry's `@incremental` decorator [12, 13]) or require the transform to be written
+in an analysable language [3, 11].
+
+This paper asks a narrower question: **can a pipeline find out how to refresh a transform
+it cannot read, by running it?** The answer proposed here is *split probing*. The key
+observation is that the two maintenance rules most IVM systems rely on correspond to two
+algebraic identities. Those identities can be *tested* on a black box by feeding it split
+inputs and comparing outputs, in the style of metamorphic testing [9]:
+
+- a transform is **row-local** if running it on two parts of the input and combining the
+  results gives the same bag as running it on the whole;
+- a transform is **key-local** on a column *k* if the same holds whenever the split keeps
+  every value of *k* on one side.
+
+If a transform passes a test, the matching delta rule applies. If it passes neither, the
+pipeline recomputes it. The contributions are:
+
+1. Treating refresh-plan selection for opaque transforms as an empirical property test,
+   with a search that also finds *which* column a transform is local to (§3).
+2. Delta rules for both classes that need no lineage, no key in the output and no view
+   of the code; the key-local rule only needs the stored previous input (§2).
+3. Two probe refinements found by measurement: duplicate injection and key refinement.
+   Each one fixed a specific observed failure (§6.1, §6.2).
+4. An audit that bounds how long a wrong classification can persist, with a test showing
+   that it catches one (§4).
+5. An open implementation and a measurement that includes the case where the method loses
+   (§5).
+
+I searched for prior work that infers incrementality of black-box ETL transforms by
+testing and did not find any (§7). That is not proof that none exists, and the claim
+should be read as "to my knowledge".
+
+# 2. Model and delta rules
+
+**Bags.** A table is a finite bag (multiset) of rows. Write $A \uplus B$ for bag union
+(counts add), $A - B$ for bag difference, and $T|_K$ for the rows of $T$ whose key value
+lies in the set $K$. A transform is a function $f$ from bags to bags. Row order is not
+part of a bag. §6.3 shows what that costs.
+
+**Changes.** Between runs, the source changes from $T$ to
+$T' = (T - D) \uplus I$, where $D \subseteq T$ are deleted rows and $I$ inserted rows.
+An update is a deletion plus an insertion. With no change log, Cleave finds $(I, D)$ by
+hashing every row of $T'$ and comparing the hash counts with those stored for $T$.
+
+**Definition 1 (row-local).** $f$ is row-local if $f(A \uplus B) = f(A) \uplus f(B)$ for
+all bags $A, B$. It follows that $f(\emptyset) = \emptyset$.
+
+**Rule 1.** If $f$ is row-local, then $f(T') = \big(f(T) - f(D)\big) \uplus f(I)$.
+
+*Proof.* $T = (T - D) \uplus D$, so $f(T) = f(T - D) \uplus f(D)$ and hence
+$f(T - D) = f(T) - f(D)$. Then $f(T') = f(T - D) \uplus f(I)$. ∎
+
+So a row-local stage runs only on the changed rows. Running it on the *deleted* rows
+tells the pipeline exactly which output rows to remove, without any record of which
+input row produced which output row.
+
+**Definition 2 (key-local).** $f$ is key-local on key $k$ if
+$f(A \uplus B) = f(A) \uplus f(B)$ for all $A, B$ that share no value of $k$.
+
+**Rule 2.** Let $K$ be the set of key values that appear in $I \uplus D$. If $f$ is
+key-local on $k$, then $f(T') = \big(f(T) - f(T|_K)\big) \uplus f(T'|_K)$.
+
+*Proof.* $T|_K$ and $T|_{\bar K}$ share no key value, so
+$f(T) = f(T|_K) \uplus f(T|_{\bar K})$. The change touches only keys in $K$, so
+$T'|_{\bar K} = T|_{\bar K}$ and $f(T') = f(T'|_K) \uplus f(T|_{\bar K})$. Substitute. ∎
+
+Rule 2 does not need the key to appear in the output, and it does not need to know what
+$f$ computes per group. It needs the previous input $T$, which Cleave keeps (it is the
+previous stage's stored output).
+
+**Global.** If neither definition is believed to hold, $f(T')$ is computed in full and the
+output change is the bag difference from the stored $f(T)$.
+
+**Composition.** Every stage turns an input change $(I, D)$ into an output change
+$(I_\text{out}, D_\text{out})$. Rows recomputed identically cancel:
+$I_\text{out} = f_{\text{new}} - f_{\text{old}}$, $D_\text{out} = f_{\text{old}} - f_{\text{new}}$.
+The next stage receives that change. A chain of black-box steps therefore becomes a
+chain of delta operators, in the spirit of signed-multiset dataflow [2, 3], but without
+knowing the operators.
+
+# 3. Split probing
+
+Given a transform $f$ and its real input at the first run, the probe:
+
+1. **Samples** up to 4,000 rows.
+2. **Injects duplicates** (on by default): appends a re-sample of 10% of the sample, so
+   the probe sample always contains repeated rows (§6.1 explains why).
+3. **Checks determinism**: runs $f$ twice on the sample. Different bags → `global`.
+   It also runs $f$ on a shuffled sample. A different bag means $f$ depends on row
+   order; the stage is flagged (§6.3).
+4. **Tests row-locality**: 8 random splits with a random proportion in $[0.1, 0.9]$, plus
+   one single-row split. For each split $(A, B)$ it checks
+   $f(A) \uplus f(B) = f(A \uplus B)$ by comparing sorted row-hash arrays. All pass → `row`.
+5. **Tests key-locality**: for each column with between 2 and $n-1$ distinct values,
+   finest first, it assigns whole key groups to $A$ or $B$ at random (8 splits) and checks
+   the same identity. The first column that passes is the coarsest acceptable answer.
+6. **Refines the key**: for that column $c$ it tries pairs $(c, c')$, finest first, and
+   keeps the first pair that passes. If no single column passed, it tries pairs of
+   low-cardinality columns. §6.2 explains why.
+7. Otherwise → `global`.
+
+The result is stored as a *certificate* with a fingerprint of the function's bytecode and
+constants. When the code changes, the stage is reprobed and recomputed in full.
+
+**Row identity.** Rows are compared by a 64-bit content hash. Columns are sorted by name and
+floats rounded to 9 decimals before hashing. Hashing uses polars `hash_rows` when it is
+installed and pandas otherwise. Persisted state records which hasher made it and re-hashes
+on a mismatch, because polars hashes are not stable across polars versions. The chance of
+two different rows colliding is about $n^2 / 2^{65}$, roughly $3 \times 10^{-8}$ at
+$n = 10^6$. That is not zero, and the audit (§4) is the safety net for it too.
+
+**What a passed probe means.** A passed probe means only that no counterexample was found
+on this sample. Suppose a transform violates the identity on a fraction $q$ of random
+splits of the sample. Then $t$ splits all miss it with probability $(1-q)^t$, which for
+$t = 8$ and $q = 0.3$ is about $0.058$. More important, $q$ can be exactly 0 on a given
+sample, because the violation depends on data the sample lacks. The `drop_duplicates`
+case in §6.1 is exactly that. No number of trials fixes it; only changing the sample does.
+
+# 4. Pipeline and audit
+
+`Pipeline.run(source)` hashes the source and diffs it against the stored snapshot. Then it
+walks the stages. A stage whose input change is empty is skipped. Otherwise it applies the
+rule for its certificate. If removing $D_\text{out}$ from the stored output finds rows that
+are not there, the change is inconsistent with the stored state. The stage then falls back
+to a full recompute, and the report records the fallback.
+
+**Audit.** With probability $a$ per stage per incremental run (CLI default $a = 0.05$),
+the stage is also recomputed in full and compared. On a mismatch, the certificate is
+demoted to `global`, the full result is kept, and the corrected change flows downstream,
+which repairs later stages too. If a wrong certificate gives a wrong output on every
+refresh, the first audit catches it, after $1/a$ refreshes on average (20 at the default).
+Outputs written before that are wrong. The audit limits how long an error lasts; it does
+not prevent it. `tests/test_pipeline.py::test_audit_demotes_wrong_certificate` forces a
+wrong certificate and checks that the audit demotes it and restores the correct output.
+
+# 5. Evaluation
+
+**Setup.** One machine: 4 vCPU Intel Xeon @ 2.30 GHz, Linux, Python 3.13.18, pandas 3.0.5,
+numpy 2.5.3, polars 2.2.0 (hashing), pyarrow 26.0.1. Single run per configuration, 3
+refreshes per point, medians reported with min and max. No error bars beyond that. All
+numbers below come from `results/runtime.json` and `results/probe_suite.json`;
+`results/summary.md` tabulates them.
+
+**Data.** A synthetic logistics export (`examples/logistics.py`) with 1,000,000 shipments
+over 2,000 routes and 20 carriers. It has messy text fields: mixed-case statuses, dollar
+strings, timestamps as text, and inconsistent addresses. A few rows have invalid weights.
+
+**Pipelines.** `clean` → `route_stats` → `cost_share`, none of them declared:
+
+- *vectorized*: `clean` uses only vectorized pandas operations;
+- *per-row*: `clean` also normalizes each address with a short Python function and regular
+  expressions, a pattern common in real ETL code.
+
+`route_stats` computes per-route count, total, median cost per kg and late rate.
+`cost_share` adds each route's share of all cost and a rank. The probe classified
+them `row`, `key(route)`, `global` in both pipelines.
+
+**Changes.** Each refresh deletes, updates and inserts about equal numbers of rows,
+totalling 0.01%, 0.1%, 1% or 10% of the data. The changes either spread over all routes
+(*random*) or are confined to 20 of the 2,000 routes (*localized*). In the localized 10%
+case the 20 routes hold only about 10,000 rows, so the change is capped near 20,000
+rows. Every refresh's output is compared with a full recompute by bag equality.
+
+## 5.1 Refresh time
+
+![Figure 1. Refresh time against change rate, random spread. Median of 3 refreshes, bars show min to max.](../figures/fig1-runtime.png)
+
+| pipeline | spread | changed | Cleave (s) | full (s) |
+|---|---|---|---|---|
+| per-row | random | 0.01% | 0.723 | 3.360 |
+| per-row | random | 0.1% | 0.819 | 3.373 |
+| per-row | random | 1% | 1.060 | 3.260 |
+| per-row | random | 10% | 1.357 | 3.544 |
+| per-row | localized | 1% | 0.628 | 4.143 |
+| vectorized | random | 0.01% | 0.751 | 0.597 |
+| vectorized | random | 1% | 0.940 | 0.551 |
+| vectorized | localized | 0.1% | 0.679 | 0.627 |
+
+Three observations:
+
+1. **Per-row pipeline:** Cleave was faster at every change rate and spread tested.
+2. **Vectorized pipeline:** Cleave was slower in all 8 configurations. Its refresh time
+   has a floor of roughly 0.6 to 0.7 s at 1,000,000 rows. That floor is spent hashing
+   the export, diffing hash counts, and copying stored tables. A vectorized pipeline that
+   does the whole job in about 0.6 s cannot beat it.
+3. **Key spread matters for `route_stats`:** with random changes, the median number of
+   rows rerun through `route_stats` (old plus new groups) grew from 95,826 at 0.01% to
+   1,981,814 at 1%. At 1% nearly every route is touched, so the key rule does about twice
+   the work of a full recompute. With localized changes it stayed near 20,200. The
+   per-row pipeline still won at 1% random because its expensive stage is `clean`, which
+   is row-local.
+
+**First run.** Probing adds to the first run: 1.324 s against 0.636 s for a plain run
+(vectorized), and 4.336 s against 3.328 s (per-row). The probe's own median cost per
+transform in the suite was 0.268 s.
+
+**An earlier hashing path.** The first version hashed rows with pandas. Its median refresh
+over the same 48 configurations was 2.131 s (`results/runtime_v0.json`). That run took
+place before pyarrow was installed in the environment, so its full-recompute times are not
+comparable with the table above. Only the Cleave column is quoted.
+
+## 5.2 Correctness
+
+47 of 48 incremental outputs were bag-identical to a full recompute. §6.3 explains the
+remaining one. The pytest suite (14 tests) checks the bag algebra, probe classes, pipeline
+equivalence over a sequence of changes, skip-on-no-change, audit demotion, and reprobing
+after a code change.
+
+## 5.3 Probe accuracy
+
+![Figure 2. Probe outcomes over 26 transforms × 5 seeds, with and without duplicate injection.](../figures/fig2-probe.png)
+
+The suite (`benchmarks/probe_suite.py`) has 8 row-local, 12 key-local and 6 global
+transforms. They include joins with a static table, rows that expand one-to-many, ranks
+and cumulative sums within a key, group filters, a grouping by two columns, a grouping
+by a coarser derived column, `drop_duplicates`, random sampling, quantile filters and a
+row-count column. Ground truth is my own label. A `key(k)` answer counts as valid if $k$ is
+a function of the true grouping on this dataset; for example, `region` is valid for a
+transform grouped by `route`. Outcomes are *exact* (finest valid class), *conservative*
+(valid but coarser) or *unsafe* (not valid).
+
+| version | exact | conservative | unsafe |
+|---|---|---|---|
+| no duplicate injection, no key refinement | 124 | 1 | 5 |
+| duplicate injection, no key refinement | 125 | 5 | 0 |
+| no duplicate injection, key refinement | 125 | 0 | 5 |
+| duplicate injection, key refinement (default) | 130 | 0 | 0 |
+
+# 6. Where the method went wrong
+
+These failures came up during the work. Each is reproducible from the repository.
+
+## 6.1 `drop_duplicates()` passed as row-local
+
+With no augmentation, `drop_duplicates()` passed every row split in all 5 seeds. The
+cleaned sample has a unique `shipment_id`, so it contains no duplicate rows, and on a bag
+without duplicates the transform *is* the identity. But removing duplicates is not
+row-local. If a later export repeats an existing row, Rule 1 adds the copy, and a full run
+would not. No number of split trials can catch this, because the sample has nothing to
+catch. **Fix:** inject re-sampled duplicates into the probe sample. The transform then
+fails the row test and is correctly found key-local. After the fix the suite had 0 unsafe
+results. `tests/test_probe.py::test_augmentation_exposes_drop_duplicates` pins both
+behaviours.
+
+## 6.2 A two-column grouping was reported as one column
+
+A transform grouped by `(route, carrier)` was reported as `key(route)` in 1 of 5 seeds
+without augmentation, and 5 of 5 with it. The answer was valid, since grouping by route
+keeps each (route, carrier) group whole, but coarser than necessary. The cause was the
+candidate generator: it built pairs only from the six most distinct columns, and those were
+IDs and floats, not `route` and `carrier`. **Fix:** *refinement*. Once a column $c$ passes,
+every finer valid key must split groups of $c$, so the probe tries the pairs $(c, c')$,
+finest first. After the fix: 130 of 130 exact.
+
+## 6.3 A float tie broke differently
+
+One refresh out of 48 (per-row, random, 10%) produced a `cost_rank` that differed from
+full recompute for two routes. Replaying the same sequence
+(`benchmarks/investigate_tie.py`) shows that routes R1134 and R631 both total exactly
+$92,157.43. Summed in source order, one total comes out as `92157.43000000001` and ranks
+the routes 632 and 633. Summed in Cleave's stored row order, both come out as `92157.43`,
+tie, and both rank 632. Neither answer is wrong about the data. Floating-point addition is
+not associative, so a sum over a bag has no single value. Rule 2 assumes $f$ depends only
+on the bag, and float sums break that assumption in the last bit. The hash rounds to 9
+decimals, so the totals themselves compare equal; the difference shows up only when a
+later step makes a discrete decision on them (a rank). **What changed:** the probe now
+shuffles the sample and flags order-sensitive transforms, which catches the clear cases
+such as `rank(method="first")`. The check was prompted by my own example: it first used
+`rank(method="first")`, and an early test run showed a mismatch for that reason. It now
+uses `method="min"`. Rare float ties like this one are *not*
+caught. The practical fix is to keep money in integer cents; the example was left
+unchanged so the result above stays reproducible.
+
+## 6.4 The cost of not having a change log
+
+Before profiling, I expected the transforms to dominate the refresh. In fact, hashing a
+1,000,000-row export took about 0.6 to 1.2 s with pandas (depending on settings and string storage), which was more than the whole
+vectorized pipeline. Moving to polars `hash_rows` and caching sorted hash counts between
+runs cut the median refresh from 2.131 s to the numbers in §5.1. A floor remains, and for
+cheap pipelines it decides the result.
+
+# 7. Related work
+
+**Incremental view maintenance.** Gupta and Mumick survey classic IVM [1]. Differential
+dataflow [2] and DBSP [3] give general algebras of changes over signed multisets, and
+Cleave's composition borrows that view. Noria [4] keeps partially-stateful dataflow for
+web applications. All of these derive maintenance rules from known operators; Cleave
+infers which of two simple rules applies to an unknown operator.
+
+**Incremental ETL in industry.** Databricks' Enzyme [11] incrementalizes materialized views
+defined in SQL and Python by analysing query plans, and it describes fingerprinting
+queries that contain user-defined functions. dbt incremental models [12] and Palantir
+Foundry incremental transforms [13] are opt-in: the author writes or declares the
+incremental logic. CocoIndex detects source changes by comparing states without change
+notifications [14], which is close to Cleave's source diff, but it does not infer
+transform classes. Stream processors such as Flink [7] and Spark Structured Streaming [8]
+require their operator APIs.
+
+**Homomorphisms and parallelization.** The third homomorphism theorem [5] and work on
+automatic divide-and-conquer parallelization [6] study when a list function splits over
+concatenation, by derivation or program inversion. A 2025 preprint gives a calculus for
+deciding when user-defined aggregations are homomorphisms and building their merge
+functions [10]. Cleave tests a similar property empirically on a black box, and uses it
+for refresh rather than parallelism.
+
+**Testing.** Metamorphic testing [9] and property-based testing [15] check relations between
+outputs of related inputs, usually to find bugs. Split probing uses the same mechanism to
+choose an execution strategy, and treats a failed relation as information, not a bug.
+
+**Self-adjusting computation.** Self-adjusting computation [16] and Adapton [17] track
+dependencies at run time inside a program. Build systems [18] track them between tasks.
+Cleave tracks nothing inside $f$: it treats each transform as a sealed box.
+
+# 8. Limitations
+
+- **One machine, one synthetic dataset, one run per configuration.** Three refreshes per
+  point, no confidence intervals. Results on real exports may differ.
+- **I wrote the probe suite**, and both probe fixes were developed against it. A suite
+  written by someone else, or transforms from real codebases, is the honest next test.
+- **No soundness guarantee.** A transform can pass every probe and still violate its class
+  on future data, through rare values, data-size thresholds or time. The audit limits how
+  long that can last; it does not prevent wrong output before the first audit.
+- **Single-input stages only.** Joins between two changing tables are not supported; a join
+  with a static table is fine because the static table acts as part of $f$.
+- **Bag semantics.** Row order is not preserved, and order-dependent or float-tie-sensitive
+  transforms can differ from a full run (§6.3).
+- **Memory.** The source snapshot and every stage output are kept in memory and pickled to
+  disk. Load state files only from sources you trust, since unpickling runs code.
+- **Not compared against other systems.** I did not benchmark Enzyme, dbt, Materialize or
+  Feldera. The baseline is the same pandas code run in full.
+- **No one else has reviewed this.** This is a preprint by one author.
+
+# 9. Conclusion
+
+A pipeline can learn a useful amount about a transform it cannot read by running it on
+split inputs: whether it maps rows independently and, if not, which column it groups by.
+That is enough to apply the standard row-wise and per-group maintenance rules to plain
+Python code. The measurement shows that the idea pays off when the transforms are
+expensive per row. It also shows that without a change log, detecting the change can cost
+more than the transform. Future work: chunk-level change detection over raw files so that
+unchanged regions are never hashed, two-input joins, and probes driven by values seen in
+the audit log.
+
+# References
+
+[1] A. Gupta, I. S. Mumick. Maintenance of Materialized Views: Problems, Techniques, and Applications. *IEEE Data Engineering Bulletin* 18(2), 1995.
+[2] F. McSherry, D. G. Murray, R. Isaacs, M. Isard. Differential Dataflow. *CIDR*, 2013.
+[3] M. Budiu, T. Chajed, F. McSherry, L. Ryzhyk, V. Tannen. DBSP: Automatic Incremental View Maintenance for Rich Query Languages. *PVLDB* 16(7), 2023.
+[4] J. Gjengset et al. Noria: dynamic, partially-stateful data-flow for high-performance web applications. *OSDI*, 2018.
+[5] J. Gibbons. The Third Homomorphism Theorem. *Journal of Functional Programming* 6(4), 1996.
+[6] K. Morita, A. Morihata, K. Matsuzaki, Z. Hu, M. Takeichi. Automatic Inversion Generates Divide-and-Conquer Parallel Programs. *PLDI*, 2007.
+[7] P. Carbone et al. Apache Flink: Stream and Batch Processing in a Single Engine. *IEEE Data Engineering Bulletin* 38(4), 2015.
+[8] M. Armbrust et al. Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark. *SIGMOD*, 2018.
+[9] T. Y. Chen, S. C. Cheung, S. M. Yiu. Metamorphic Testing: A New Approach for Generating Next Test Cases. Technical Report HKUST-CS98-01, 1998.
+[10] Homomorphism Calculus for User-Defined Aggregations. arXiv:2508.15109, 2025.
+[11] Enzyme: Incremental View Maintenance for Data Engineering. arXiv:2603.27775, 2026.
+[12] dbt Labs. Incremental models. dbt documentation.
+[13] Palantir. Incremental transforms (Python). Foundry documentation.
+[14] CocoIndex. How to do incremental processing for ETL, by examples. DEV Community.
+[15] K. Claessen, J. Hughes. QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs. *ICFP*, 2000.
+[16] U. A. Acar. Self-Adjusting Computation. PhD thesis, Carnegie Mellon University, 2005.
+[17] M. A. Hammer, K. Y. Phang, M. Hicks, J. S. Foster. Adapton: Composable, Demand-Driven Incremental Computation. *PLDI*, 2014.
+[18] A. Mokhov, N. Mitchell, S. Peyton Jones. Build Systems à la Carte. *ICFP*, 2018.

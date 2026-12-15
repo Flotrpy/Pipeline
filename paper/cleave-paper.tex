@@ -564,30 +564,43 @@ web applications. All of these derive maintenance rules from known
 operators; Cleave infers which of two simple rules applies to an unknown
 operator.
 
-\textbf{Incremental ETL in industry.} Databricks' Enzyme {[}11{]}
-incrementalizes materialized views defined in SQL and Python by
-analysing query plans, and it describes fingerprinting queries that
-contain user-defined functions. dbt incremental models {[}12{]} and
-Palantir Foundry incremental transforms {[}13{]} are opt-in: the author
-writes or declares the incremental logic. CocoIndex detects source
-changes by comparing states without change notifications {[}14{]}, which
-is close to Cleave's source diff, but it does not infer transform
-classes. Stream processors such as Flink {[}7{]} and Spark Structured
-Streaming {[}8{]} require their operator APIs.
+\textbf{Incremental ETL in industry.} Enzyme {[}11{]} is the closest in
+goal. It is Databricks' IVM engine for declarative pipelines, built on
+Apache Spark, and a cost-based layer picks a refresh strategy for each
+materialized view. It fingerprints view definitions written in SQL or
+Python, including ones that call user-defined functions, to detect when
+a definition changes. Enzyme chooses a strategy from the query plan and
+a cost model. Cleave has no plan to read, so it chooses by testing the
+function on split inputs. dbt incremental models {[}12{]} and Palantir
+Foundry incremental transforms {[}13{]} are opt-in: the author adds a
+decorator or model configuration and writes the incremental logic.
+CocoIndex {[}14{]} reruns per-item functions only when a memoized entry
+is stale. It keys entries by the function's code fingerprint and
+arguments, and finds source changes by rescanning items with cheap
+checks such as modification times or ETags. Its unit of reuse is set by
+how the program is structured (one memoized call per item). Cleave
+instead infers whether a whole-table transform can be reused row by row
+or group by group. Stream processors such as Flink {[}7{]} and Spark
+Structured Streaming {[}8{]} require their operator APIs.
 
 \textbf{Homomorphisms and parallelization.} The third homomorphism
 theorem {[}5{]} and work on automatic divide-and-conquer parallelization
 {[}6{]} study when a list function splits over concatenation, by
-derivation or program inversion. A 2025 preprint gives a calculus for
-deciding when user-defined aggregations are homomorphisms and building
-their merge functions {[}10{]}. Cleave tests a similar property
-empirically on a black box, and uses it for refresh rather than
-parallelism.
+derivation or program inversion. Wang et al.~{[}10{]} give a
+homomorphism calculus that verifies or refutes whether a user-defined
+aggregation over a dataframe is a homomorphism and, when it is,
+constructs the merge operator for incremental and parallel execution.
+Their method reasons about the function's code and can prove the
+property. Cleave only tests a related property on a black box, so it can
+find counterexamples but cannot prove anything; in return it needs no
+access to the code.
 
 \textbf{Testing.} Metamorphic testing {[}9{]} and property-based testing
 {[}15{]} check relations between outputs of related inputs, usually to
-find bugs. Split probing uses the same mechanism to choose an execution
-strategy, and treats a failed relation as information, not a bug.
+find bugs. Duque-Torres and Pfahl {[}19{]} outline tooling to generate
+metamorphic relations, state when they apply, and explain violations.
+Split probing uses the same mechanism to choose an execution strategy,
+and treats a failed relation as information, not a bug.
 
 \textbf{Self-adjusting computation.} Self-adjusting computation {[}16{]}
 and Adapton {[}17{]} track dependencies at run time inside a program.
@@ -652,33 +665,64 @@ log.
 
 {[}1{]} A. Gupta, I. S. Mumick. Maintenance of Materialized Views:
 Problems, Techniques, and Applications. \emph{IEEE Data Engineering
-Bulletin} 18(2), 1995. {[}2{]} F. McSherry, D. G. Murray, R. Isaacs, M.
-Isard. Differential Dataflow. \emph{CIDR}, 2013. {[}3{]} M. Budiu, T.
-Chajed, F. McSherry, L. Ryzhyk, V. Tannen. DBSP: Automatic Incremental
-View Maintenance for Rich Query Languages. \emph{PVLDB} 16(7), 2023.
+Bulletin} 18(2), 1995.
+
+{[}2{]} F. McSherry, D. G. Murray, R. Isaacs, M. Isard. Differential
+Dataflow. \emph{CIDR}, 2013.
+
+{[}3{]} M. Budiu, T. Chajed, F. McSherry, L. Ryzhyk, V. Tannen. DBSP:
+Automatic Incremental View Maintenance for Rich Query Languages.
+\emph{PVLDB} 16(7), 2023.
+
 {[}4{]} J. Gjengset et al.~Noria: dynamic, partially-stateful data-flow
-for high-performance web applications. \emph{OSDI}, 2018. {[}5{]} J.
-Gibbons. The Third Homomorphism Theorem. \emph{Journal of Functional
-Programming} 6(4), 1996. {[}6{]} K. Morita, A. Morihata, K. Matsuzaki,
-Z. Hu, M. Takeichi. Automatic Inversion Generates Divide-and-Conquer
-Parallel Programs. \emph{PLDI}, 2007. {[}7{]} P. Carbone et al.~Apache
-Flink: Stream and Batch Processing in a Single Engine. \emph{IEEE Data
-Engineering Bulletin} 38(4), 2015. {[}8{]} M. Armbrust et al.~Structured
-Streaming: A Declarative API for Real-Time Applications in Apache Spark.
-\emph{SIGMOD}, 2018. {[}9{]} T. Y. Chen, S. C. Cheung, S. M. Yiu.
-Metamorphic Testing: A New Approach for Generating Next Test Cases.
-Technical Report HKUST-CS98-01, 1998. {[}10{]} Homomorphism Calculus for
-User-Defined Aggregations. arXiv:2508.15109, 2025. {[}11{]} Enzyme:
-Incremental View Maintenance for Data Engineering. arXiv:2603.27775,
-2026. {[}12{]} dbt Labs. Incremental models. dbt documentation. {[}13{]}
-Palantir. Incremental transforms (Python). Foundry documentation.
-{[}14{]} CocoIndex. How to do incremental processing for ETL, by
-examples. DEV Community. {[}15{]} K. Claessen, J. Hughes. QuickCheck: A
-Lightweight Tool for Random Testing of Haskell Programs. \emph{ICFP},
-2000. {[}16{]} U. A. Acar. Self-Adjusting Computation. PhD thesis,
-Carnegie Mellon University, 2005. {[}17{]} M. A. Hammer, K. Y. Phang, M.
-Hicks, J. S. Foster. Adapton: Composable, Demand-Driven Incremental
-Computation. \emph{PLDI}, 2014. {[}18{]} A. Mokhov, N. Mitchell, S.
-Peyton Jones. Build Systems à la Carte. \emph{ICFP}, 2018.
+for high-performance web applications. \emph{OSDI}, 2018.
+
+{[}5{]} J. Gibbons. The Third Homomorphism Theorem. \emph{Journal of
+Functional Programming} 6(4), 1996.
+
+{[}6{]} K. Morita, A. Morihata, K. Matsuzaki, Z. Hu, M. Takeichi.
+Automatic Inversion Generates Divide-and-Conquer Parallel Programs.
+\emph{PLDI}, 2007.
+
+{[}7{]} P. Carbone et al.~Apache Flink: Stream and Batch Processing in a
+Single Engine. \emph{IEEE Data Engineering Bulletin} 38(4), 2015.
+
+{[}8{]} M. Armbrust et al.~Structured Streaming: A Declarative API for
+Real-Time Applications in Apache Spark. \emph{SIGMOD}, 2018.
+
+{[}9{]} T. Y. Chen, S. C. Cheung, S. M. Yiu. Metamorphic Testing: A New
+Approach for Generating Next Test Cases. Technical Report HKUST-CS98-01,
+1998.
+
+{[}10{]} Z. Wang, R. Fang, L. Zheng, D. Tang, I. Dillig. Homomorphism
+Calculus for User-Defined Aggregations. \emph{Proc. ACM Program. Lang.}
+9 (OOPSLA2), Article 294, 2025. arXiv:2508.15109.
+
+{[}11{]} R. Yadav, S. Abeysinghe, M. Yang, et al.~Enzyme: Incremental
+View Maintenance for Data Engineering. \emph{SIGMOD Companion}, 2026.
+arXiv:2603.27775.
+
+{[}12{]} dbt Labs. Incremental models. dbt documentation.
+
+{[}13{]} Palantir. Incremental transforms (Python). Foundry
+documentation.
+
+{[}14{]} CocoIndex. Incremental processing (blog and documentation),
+cocoindex.io, 2025, updated 2026.
+
+{[}15{]} K. Claessen, J. Hughes. QuickCheck: A Lightweight Tool for
+Random Testing of Haskell Programs. \emph{ICFP}, 2000.
+
+{[}16{]} U. A. Acar. Self-Adjusting Computation. PhD thesis, Carnegie
+Mellon University, 2005.
+
+{[}17{]} M. A. Hammer, K. Y. Phang, M. Hicks, J. S. Foster. Adapton:
+Composable, Demand-Driven Incremental Computation. \emph{PLDI}, 2014.
+
+{[}18{]} A. Mokhov, N. Mitchell, S. Peyton Jones. Build Systems à la
+Carte. \emph{ICFP}, 2018.
+
+{[}19{]} A. Duque-Torres, D. Pfahl. Towards a Complete Metamorphic
+Testing Pipeline. \emph{ICSME}, 2023. arXiv:2310.00338.
 
 \end{document}

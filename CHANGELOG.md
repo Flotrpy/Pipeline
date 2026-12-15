@@ -11,3 +11,5 @@ First public version.
   with demotion, code fingerprints, and save/load.
 - CLI: `cleave probe`, `cleave run`.
 - Benchmarks, raw results, figures and paper.
+- Paper: related work and references updated with verified venues and authors
+  (OOPSLA 2025, SIGMOD Companion 2026, ICSME 2023); references now one per line.

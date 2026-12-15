@@ -150,9 +150,104 @@ def fig_probe(theme):
     return headline
 
 
+GREEN, DARK_GREEN = "#009E73", "#5BC8A6"
+
+
+def fig_v02_runtime(theme):
+    t = style(theme)
+    d = json.loads((ROOT / "results" / "v0.2" / "runtime_aggregate.json").read_text())
+    df = pd.DataFrame(d["rows"])
+    for v in ("v0.1", "v0.2-nodp", "v0.2"):
+        df[v + "_s"] = df[v].apply(lambda x: x["seconds"])
+    g = df.groupby(["spread", "frac"]).agg(**{f"{v}_{m}": (v + "_s", m) for v in ("v0.1", "v0.2-nodp", "v0.2")
+                                             for m in ("median", "min", "max")},
+                                          full=("full_s", "median")).reset_index()
+    ap = g[g.spread == "append"].set_index("frac")
+    headline = (f"Merging cut an append-only 1% refresh from {ap.loc[0.01, 'v0.1_median']:.2f} s to "
+                f"{ap.loc[0.01, 'v0.2-nodp_median']:.2f} s; probing every delta added about "
+                f"{ap.loc[0.01, 'v0.2_median'] - ap.loc[0.01, 'v0.2-nodp_median']:.1f} s")
+    sub = (f"Aggregate pipeline (clean, per-route totals, cost share), {d['meta']['rows']:,} rows, median of "
+           f"{d['meta']['reps']} refreshes, bars min to max. Full recompute took "
+           f"{g.full.min():.1f} to {g.full.max():.1f} s (median per point), off this scale.")
+    src = (f"Source: results/v0.2/runtime_aggregate.json. pandas {d['meta']['pandas']}, polars {d['meta']['polars']}, "
+           f"Python {d['meta']['python']}, {d['meta']['cpus']} vCPU.")
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4.9), sharey=True)
+    top = header(fig, t, 3, headline, sub, src)
+    fig.subplots_adjust(left=0.085, right=0.83, top=top, bottom=0.62 / 4.9 + 0.06, wspace=0.45)
+    cols = {"v0.1": (GREY if theme == "light" else "#a8a8a8", "s", "v0.1"),
+            "v0.2-nodp": (BLUE if theme == "light" else DARK_BLUE, "o", "merge + cost"),
+            "v0.2": (GREEN if theme == "light" else DARK_GREEN, "^", "+ delta probe")}
+    ymax = max(g[f"{v}_max"].max() for v in cols) * 1.12
+    for ax, spread, title in zip(axes, ("random", "append"), ("Updates, deletes, inserts", "Append only")):
+        dd = g[g.spread == spread].set_index("frac")
+        x = np.array(dd.index) * 100
+        ends = []
+        for v, (color, marker, label) in cols.items():
+            med, lo, hi = dd[f"{v}_median"], dd[f"{v}_min"], dd[f"{v}_max"]
+            ax.errorbar(x, med, yerr=[med - lo, hi - med], color=color, marker=marker, ms=4.5, lw=1.4,
+                        capsize=2, elinewidth=0.8)
+            ends.append([med.iloc[-1], label, color])
+        ends.sort(key=lambda e: e[0])           # spread end labels so they never overlap
+        gap = ymax * 0.06
+        for k in range(1, len(ends)):
+            ends[k][0] = max(ends[k][0], ends[k - 1][0] + gap)
+        for (y, label, color) in ends:
+            ax.annotate(label, (x[-1], y), xytext=(8, 0), textcoords="offset points",
+                        color=color, fontsize=8.5, va="center", weight="semibold", annotation_clip=False)
+        ax.set_xscale("log")
+        ax.set_xticks(x, [f"{v:g}%" for v in x])
+        ax.minorticks_off()
+        ax.set_ylim(0, ymax)
+        ax.set_title(title, loc="left", fontsize=10.5, color=t["fg"], weight="semibold")
+        ax.set_xlabel("Rows changed per refresh")
+    axes[0].set_ylabel("Seconds per refresh")
+    save(fig, "fig3-v02-runtime", theme)
+    return headline
+
+
+def fig_detection(theme):
+    t = style(theme)
+    d = json.loads((ROOT / "results" / "v0.2" / "detection.json").read_text())
+    df = pd.DataFrame(d["rows"])
+    agg = df.groupby(["scenario", "audit", "delta_probe"], sort=False).wrong_refreshes.mean().reset_index()
+    n = d["meta"]["refreshes"]
+    c = agg[agg.scenario == "corrections"].set_index(["audit", "delta_probe"]).wrong_refreshes
+    headline = (f"Delta probing kept late corrections from ever producing a wrong output (0 of {n} refreshes); "
+                f"it never caught the size-dependent bug; only the audit did")
+    sub = (f"Mean refreshes with wrong output, out of {n}, per planted wrong certificate. Audit runs averaged over "
+           f"10 seeds. Audit only: {c.loc[(0.1, 0.0)]:.1f} wrong for corrections.")
+    src = "Source: results/v0.2/detection.json (benchmarks/detection_v02.py). 199,470 base rows, 200 new rows per refresh."
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    top = header(fig, t, 4, headline, sub, src)
+    fig.subplots_adjust(left=0.2, right=0.95, top=top, bottom=0.7 / 4.4 + 0.05)
+    configs = [((0.0, 0.0), "neither", GREY if theme == "light" else "#a8a8a8", None), ((0.1, 0.0), "audit 0.1", VERMILLION if theme == "light" else DARK_VERM, "//"),
+               ((0.0, 1.0), "delta probe", BLUE if theme == "light" else DARK_BLUE, None),
+               ((0.1, 1.0), "both", GREEN if theme == "light" else DARK_GREEN, "..")]
+    scen = ["corrections", "projection", "size switch"]
+    h = 0.19
+    for j, sc in enumerate(scen):
+        sub_ = agg[agg.scenario == sc].set_index(["audit", "delta_probe"]).wrong_refreshes
+        for k, (cfg, label, color, hatch) in enumerate(configs):
+            y = j + (k - 1.5) * h
+            v = sub_.loc[cfg]
+            ax.barh(y, v, height=h * 0.9, color=color, hatch=hatch, edgecolor=t["bg"], linewidth=0.6)
+            ax.text(v + 0.15, y, f"{label}  {v:.1f}", va="center", fontsize=8, color=t["muted"])
+    ax.set_yticks(range(len(scen)), ["late corrections", "dedup on projection", "size switch"])
+    ax.invert_yaxis()
+    ax.set_xlim(0, n + 3)
+    ax.set_xlabel(f"Refreshes with wrong output (of {n})")
+    ax.grid(axis="y", visible=False)
+    save(fig, "fig4-detection", theme)
+    return headline
+
+
 if __name__ == "__main__":
     for th in THEMES:
         h1 = fig_runtime(th)
         h2 = fig_probe(th)
+        h3 = fig_v02_runtime(th)
+        h4 = fig_detection(th)
     print(h1)
     print(h2)
+    print(h3)
+    print(h4)

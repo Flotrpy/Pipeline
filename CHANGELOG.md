@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 (2026-12-15)
+
+Four extensions adapted from related work; see paper §8 and results/v0.2/.
+
+- `merge` refresh class: the probe searches per-column combiners (sum, max, min, first,
+  weighted mean) on group-cutting splits; deletions handled by negating sums when every
+  combiner is invertible, otherwise the key rule.
+- Learned per-stage cost model (`t = c0 + r * rows`); full recompute when predicted cheaper.
+- Delta probing: re-tests certificates on newly arrived rows and stored rows that share a
+  value with them; re-probes and recomputes on a violation. `delta_probe` is a probability.
+- Fingerprints follow helper functions, closures and module-level constants (fixes a v0.1
+  bug where editing a helper did not trigger a reprobe).
+- Audit re-bases float drift instead of demoting.
+- New example stage `route_totals`, append-only change mode, v0.2 benchmarks and figures.
+
 ## 0.1.0 (2026-12-14)
 
 First public version.

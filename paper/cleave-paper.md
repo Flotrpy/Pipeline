@@ -1,7 +1,7 @@
 ---
 title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
 author: "florpty"
-date: "December 2026 · Preprint, not peer reviewed"
+date: "December 2026 · Version 0.2 · Preprint, not peer reviewed"
 abstract: |
   Incremental view maintenance can refresh a derived table much faster than recomputing
   it, but it needs an analysable query plan, a change log from the source, or
@@ -22,8 +22,13 @@ abstract: |
   version of the same pipeline was slower under Cleave (0.751 s against 0.597 s), because
   hashing the source to find changes cost more than recomputing. 47 of 48 incremental
   outputs were bag-identical to full recomputation. The one exception was a
-  floating-point tie, analysed in §6.3. Code, data generator and raw results are released
-  under Apache-2.0.
+  floating-point tie, analysed in §6.3. Version 0.2 (§8) adds four mechanisms adapted from
+  related work: a merge class whose per-column combiners are found by testing, a learned
+  per-stage cost model, delta probing of fresh rows, and fingerprints that follow helper
+  functions. On an aggregation pipeline, merging cut an append-only 1% refresh from
+  0.929 s to 0.539 s. Delta probing caught two of three planted wrong certificates on the
+  first affected refresh, so no wrong output was kept, but it cost 0.35 to 0.48 s per stage
+  per refresh. Code, data generator and raw results are released under Apache-2.0.
 ---
 
 **Code, data and every result:** <https://github.com/Flotrpy/Pipeline> (project name: *Cleave*).
@@ -70,6 +75,9 @@ pipeline recomputes it. The contributions are:
    that it catches one (§4).
 5. An open implementation and a measurement that includes the case where the method loses
    (§5).
+6. Four extensions adapted from related work, each measured against v0.1 on the same
+   inputs: empirical merge operators, a learned cost model, delta probing, and deep code
+   fingerprints (§8).
 
 I searched for prior work that infers incrementality of black-box ETL transforms by
 testing and did not find any (§7). That is not proof that none exists, and the claim
@@ -366,15 +374,183 @@ relation as information, not a bug.
 dependencies at run time inside a program. Build systems [18] track them between tasks.
 Cleave tracks nothing inside $f$: it treats each transform as a sealed box.
 
-# 8. Limitations
+# 8. Version 0.2: four extensions drawn from related work
+
+After v0.1, I read the closest prior work more carefully and took one mechanism from each
+source. In every case I adapted it to what Cleave can actually see: a function it can run
+but not read. All numbers in this section come from `results/v0.2/`, summarized in
+`results/v0.2/summary.md`. The runtime measurements come from a separate session on the
+same kind of machine. Full-recompute times in that session were higher than in §5 (for
+example, per-row random 0.01%: 4.372 s against 3.360 s), so compare times only within
+one run, never across §5 and §8.
+
+## 8.1 A merge class, from homomorphism synthesis
+
+The homomorphism calculus of Wang et al. [10] asks whether a user-defined aggregation $P$
+has a merge operator $\oplus$ with $P(D_1 ⊞ D_2) = P(D_1) \oplus P(D_2)$. It refutes or
+synthesizes $\oplus$ by reasoning about the program, with SyGuS for the leaf cases. Cleave
+cannot read the program, so it searches a small space of merge operators *empirically*.
+Once the key $k$ is known (or $k = ()$ for a whole-table aggregate), the probe requires
+that the output contains $k$ and has one row per key value. It then assigns each other
+output column a *combiner* from a fixed menu: `sum`, `max`, `min`, `first` (constant per
+key), or `wmean:w`, a mean weighted by an integer column $w$ that is itself summed. The last
+one follows Enzyme, which maintains AVG by decomposing it into SUM and COUNT [11]. Here the
+decomposition is discovered from the output rather than rewritten in a plan. A candidate
+survives only if, on 8 random row splits *that cut groups* plus one single-row split,
+combining $f(A)$ and $f(B)$ by that column's combiner reproduces $f(A ⊞ B)$.
+
+**Rule 3 (merge).** If $f$ merges on $k$ with combiners $c$, let $K$ be the keys in
+$f(I) ⊎ f(D)$. Then the rows of $f(T')$ for $K$ are $\text{merge}_c(f(T)|_K, f(I), -f(D))$.
+Here $-f(D)$ negates the `sum` columns, which also inverts `wmean` because its numerator is
+computed as value × weight. Groups left with no input rows are dropped. Rows outside $K$
+are unchanged. Rule 3 never reads the stored *input* of the touched groups, which Rule 2
+must. Deletions need every combiner to be invertible (`sum`, `first`, `wmean`). The
+homomorphism-calculus paper does not cover deletions as far as I read it. Cleave's own
+answer is narrow: a stage with `max` or `min` that sees a deletion falls back to Rule 2.
+
+On the v0.2 probe suite (33 transforms, the 26 of §5.3 plus 7 aggregations, 5 seeds), the
+probe chose the exact class in 165 of 165 runs with duplicate injection. That includes
+`merge` for count/sum/mean, max, `any` and whole-table totals, and `key` for a mean without
+a count, a distinct count, and the median-based `route_stats`. Without duplicate injection,
+the result was 160 exact and 5 unsafe, the same `drop_duplicates()` case as §6.1. The
+median probe took 0.324 s, against 0.268 s in v0.1. Merge search makes the first run slower
+for the aggregate pipeline: 6.276 s against 5.413 s for v0.1 and 4.190 s for a plain run.
+
+## 8.2 A learned cost model, from Enzyme
+
+Enzyme picks a refresh strategy per materialized view with a cost model over physical
+plans, grounded in profiles of earlier refreshes [11]. Cleave has no plan, so its model is
+per stage and purely empirical. Every call of a transform is timed, and a line
+$t = c_0 + r \cdot \text{rows}$ is fitted to the last 32 calls. Before an incremental
+refresh it compares the predicted cost of the incremental calls (the delta rows for
+row/merge stages; the old plus new rows of the touched groups for key stages) with one
+full call. It takes the cheaper. This directly targets the weakness in §5.1, observation 3:
+at a 1% random change, the key rule reran about twice the stage's input.
+
+## 8.3 Delta probing, from metamorphic testing
+
+Metamorphic testing checks relations between the outputs of related inputs [9, 19]. v0.1
+used such relations only once, at the first run. v0.2 re-tests the certificate on every
+refresh (or with a set probability), using the data that just arrived. Let $X$ be up to 64
+inserted rows. Let $S$ be stored rows chosen to *interact* with $X$: rows that share a
+value with $X$ in some column, rows that share $X$'s key, and 64 random rows. Cleave then
+checks the class identity on $(S, X)$: for `merge`, against the merged outputs; for `key`,
+with up to 3 of $X$'s groups taken whole from the new input. On a violation, the stage is
+re-probed with $S ⊎ X$ forced into the sample and recomputed in full for that run. If the
+re-probe returns the same class, the stage becomes `global`.
+
+My first version picked $S$ as exact duplicates of $X$. A unit test showed this missed a
+deduplication on a *projection*: the new row shared only one column value with an old row.
+Matching on any column value fixed it.
+
+## 8.4 Fingerprints that follow helpers, from CocoIndex
+
+CocoIndex keys its memoized functions by a fingerprint of their code *and every function
+the call reached* [14]. Cleave v0.1 hashed only the stage function's own bytecode. Editing a
+helper such as `normalize_address`, or the `_ABBREV` table it reads, therefore did not
+trigger a reprobe or a full recompute: stale results would have been kept silently. v0.2
+follows global functions, nested code, closure cells and module-level constants
+recursively. Adding one entry to `_ABBREV` now changes the fingerprint of `clean_heavy`;
+in v0.1 it did not. `tests/test_probe.py::test_fingerprint_follows_helpers_and_constants`
+pins this behaviour.
+
+## 8.5 Results
+
+Three variants saw identical export sequences: **v0.1**, **v0.2 without delta probing**
+(merge and cost model), and **v0.2** (with delta probing on every refresh). They ran on
+three pipelines (vectorized, per-row, and an *aggregate* pipeline whose middle stage,
+`route_totals`, is mergeable) and three kinds of change (random, localized, append-only).
+That makes 108 refreshes per variant, at 1,000,000 rows and 3 refreshes per point.
+
+![Figure 3. Aggregate pipeline: v0.1 against v0.2 with and without delta probing.](../figures/fig3-v02-runtime.png)
+
+| pipeline | change | v0.1 (s) | v0.2 no delta probe (s) | v0.2 (s) | full (s) |
+|---|---|---|---|---|---|
+| aggregate | append 1% | 0.929 | 0.539 | 1.256 | 4.888 |
+| aggregate | random 0.1% | 0.889 | 0.693 | 1.495 | 4.940 |
+| aggregate | append 10% | 1.224 | 1.266 | 1.804 | 6.025 |
+| per-row | random 1% | 1.024 | 0.745 | 1.194 | 4.343 |
+| vectorized | random 1% | 1.194 | 0.915 | 1.448 | 0.858 |
+| vectorized | random 10% | 0.857 | 0.810 | 1.184 | 0.692 |
+
+1. **Merge helps when groups are large and changes are small.** Append-only 1% on the
+   aggregate pipeline went from 0.929 s to 0.539 s. At 10% it made no difference
+   (1.224 s against 1.266 s).
+2. **The cost model removed the worst case of v0.1.** At 1% random, it switched
+   `route_stats` to a full recompute in all 3 refreshes, for both the per-row pipeline
+   (1.024 s → 0.745 s) and the vectorized one (1.194 s → 0.915 s). The vectorized
+   pipeline was still slower than a plain full run (0.858 s). The cost model only weighs
+   time inside $f$, not Cleave's own hashing, so it cannot fix §6.4.
+3. **Delta probing is expensive.** It took a median of 0.346 to 0.478 s per stage per
+   refresh, depending on the stage, and roughly doubled refresh time at small change
+   rates. The cost comes from matching column values against all stored rows. It ran 192
+   times (on every non-global stage refresh that received inserted rows) and never
+   reported a violation, which is expected: these certificates were correct.
+4. **Correctness.** In all 324 refreshes (108 per variant), every stage's stored output
+   equalled its transform applied to its own stored input (floats to 6 decimals). End to
+   end, v0.1 matched a full recompute exactly in 35 of 36 refreshes on each pipeline, but
+   the merge variants did so in only 29 of 36 on the aggregate pipeline. Merging sums in a
+   different order changes more last bits: in one traced 20,000-row run, 363 of 2,000 route totals
+   differed by at most $4.5 \times 10^{-13}$. More rank ties then break differently in
+   `cost_share`, the effect of §6.3. I traced one of these mismatches by hand; the others
+   are attributed to the same cause because each stage passed its own check, but I did not
+   trace them individually.
+
+## 8.6 Catching wrong certificates
+
+`benchmarks/detection_v02.py` plants three wrong certificates on 199,470 cleaned rows and
+runs 12 refreshes of 200 new rows each:
+
+- **corrections:** keep the latest version per shipment. All initial versions are 1, so
+  the probe finds `merge(shipment_id: max)`. From refresh 4, version-2 corrections with
+  new cost and status arrive, and `max` is wrong.
+- **projection:** drop duplicate `(route, weight_kg)` pairs, probed without duplicate
+  injection, so it is wrongly classed `row`.
+- **size switch:** the transform filters rows only once the table passes a size limit,
+  which it crosses at refresh 4.
+
+![Figure 4. Refreshes with wrong output for each planted error and safeguard.](../figures/fig4-detection.png)
+
+| scenario | neither | audit 0.1 (10 seeds) | delta probe | both (10 seeds) |
+|---|---|---|---|---|
+| corrections | 9 wrong | 3.2 wrong (0 to 9) | 0 wrong, caught at refresh 4 | 0 wrong, caught at refresh 4 in 10/10 |
+| projection | 12 wrong | 5.7 wrong (0 to 12) | 0 wrong, caught at refresh 1 | 0 wrong, caught at refresh 1 in 10/10 |
+| size switch | 9 wrong | 3.2 wrong (0 to 9) | 9 wrong, never caught | 6.7 wrong (0 to 9) |
+
+For the two data-shaped errors, delta probing caught the problem on the first refresh
+where the bad data arrived, so no wrong output was ever kept. The re-probe for corrections
+found `key(shipment_id)`, which is right. For projection it found
+`key(cost_per_kg, weight_kg)`, which holds on this data only because new rows in the
+scenario copy the cost of an existing row. In general it is not a valid key for that
+transform. The size switch is invisible to delta probing, because its checks run on a few
+hundred rows and never cross the limit; only the full audit can see it. With an audit rate
+of 0.1 the audit missed the bug entirely in 1 of 10 seeds. The "both" row is worse than
+"audit" alone on this scenario because the two share one random stream, so the audits land
+on different refreshes. Delta probing made refreshes slower here too: 2.77 s against 1.45 s
+over 12 refreshes for corrections, single seed.
+
+**What v0.2 shows.** Each borrowed mechanism did what it was built for: merge avoided
+group recomputes, the cost model avoided the bad key case, delta probing caught
+data-shaped errors at once, and deep fingerprints closed a silent staleness bug. None of
+them removes the floor set by hashing the source (§6.4). Delta probing as built costs about
+as much as hashing, so for now it is better run at a low rate or after code or data-shape
+changes than on every refresh. I have not measured lower rates.
+
+# 9. Limitations
 
 - **One machine, one synthetic dataset, one run per configuration.** Three refreshes per
   point, no confidence intervals. Results on real exports may differ.
 - **I wrote the probe suite**, and both probe fixes were developed against it. A suite
   written by someone else, or transforms from real codebases, is the honest next test.
 - **No soundness guarantee.** A transform can pass every probe and still violate its class
-  on future data, through rare values, data-size thresholds or time. The audit limits how
-  long that can last; it does not prevent wrong output before the first audit.
+  on future data, through rare values, data-size thresholds or time. Delta probing catches
+  data-shaped violations when the data arrives, but not size-dependent ones (§8.6). The
+  audit limits how long those last; it does not prevent wrong output before the first audit.
+- **Merge combiners are a fixed menu** (sum, max, min, first, weighted mean). Anything else
+  falls back to the key rule. Merged float sums drift in the last bits, so the audit re-bases
+  them rather than demoting the stage. The menu was also written by me.
+- **Delta probing cost** grows with the stored table, because it searches every column of
+  every stored row; only "every refresh" was measured.
 - **Single-input stages only.** Joins between two changing tables are not supported; a join
   with a static table is fine because the static table acts as part of $f$.
 - **Bag semantics.** Row order is not preserved, and order-dependent or float-tie-sensitive
@@ -385,16 +561,19 @@ Cleave tracks nothing inside $f$: it treats each transform as a sealed box.
   Feldera. The baseline is the same pandas code run in full.
 - **No one else has reviewed this.** This is a preprint by one author.
 
-# 9. Conclusion
+# 10. Conclusion
 
 A pipeline can learn a useful amount about a transform it cannot read by running it on
 split inputs: whether it maps rows independently and, if not, which column it groups by.
 That is enough to apply the standard row-wise and per-group maintenance rules to plain
 Python code. The measurement shows that the idea pays off when the transforms are
 expensive per row. It also shows that without a change log, detecting the change can cost
-more than the transform. Future work: chunk-level change detection over raw files so that
-unchanged regions are never hashed, two-input joins, and probes driven by values seen in
-the audit log.
+more than the transform. Version 0.2 shows that mechanisms from analysable systems carry
+over to opaque code once they are recast as tests. Merge operators can be found by trying
+them, costs can be learned from timings, and certificates can be re-checked on the rows
+that arrive. Future work: chunk-level change detection over raw files so that unchanged
+regions are never hashed, an index that makes delta probing independent of table size,
+two-input joins, and a larger merge menu.
 
 # References
 

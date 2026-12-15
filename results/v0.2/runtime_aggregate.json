@@ -1,0 +1,4190 @@
+{
+ "meta": {
+  "rows": 1000000,
+  "routes": 2000,
+  "reps": 3,
+  "python": "3.13.18",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "polars": "2.2.0",
+  "pyarrow": "26.0.1",
+  "hash_backend": "polars-2.2.0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "variants": {
+   "v0.1": "{'cost_model': False, 'delta_probe': 0.0, 'probe_kwargs': {'merge': False}}",
+   "v0.2-nodp": "{'delta_probe': 0.0}",
+   "v0.2": "{}"
+  }
+ },
+ "first_run": {
+  "full_s": 4.189946914000075,
+  "v0.1": {
+   "seconds": 5.412888035000037,
+   "certificates": [
+    "row",
+    "key(route)",
+    "global"
+   ]
+  },
+  "v0.2-nodp": {
+   "seconds": 6.276190756000005,
+   "certificates": [
+    "row",
+    "merge(route: sum/wmean)",
+    "global"
+   ]
+  },
+  "v0.2": {
+   "seconds": 6.046679621000067,
+   "certificates": [
+    "row",
+    "merge(route: sum/wmean)",
+    "global"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 4.135661929999969,
+   "v0.1": {
+    "seconds": 0.6285842150000462,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.14248895499997616,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 90298,
+      "seconds": 0.10126609199994618,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00614467799994145,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5320528109999714,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.13530842499994833,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.0436984670000129,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005374727000003077,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 0.8682889230000228,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.2851750269999229,
+      "delta_probe_seconds": 0.155869110000026,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.2210125889999972,
+      "delta_probe_seconds": 0.18127783800002817,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006244398999911027,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 4.431930512000008,
+   "v0.1": {
+    "seconds": 0.6363994299999831,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.15170849000003273,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 96334,
+      "seconds": 0.09753731599994353,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005113552000011623,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5469405260000713,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.14370584199991754,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 130,
+      "seconds": 0.04198065200000656,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005256787999996959,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.2586821750001036,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.5073686659999339,
+      "delta_probe_seconds": 0.36324152099996354,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 130,
+      "seconds": 0.3640753490000179,
+      "delta_probe_seconds": 0.3201388989999714,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00484041899994736,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 4.211822222000137,
+   "v0.1": {
+    "seconds": 0.6308992780000153,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.1429736640000101,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97804,
+      "seconds": 0.10200333300008424,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0055619360000491724,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7034568579999814,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.17269833199998175,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.05837860100018588,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007073650000165799,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3003522239998802,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.5372687949998181,
+      "delta_probe_seconds": 0.41020085600007405,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.4031994400002077,
+      "delta_probe_seconds": 0.3424715500000275,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00619330299991816,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 4.390848429000016,
+   "v0.1": {
+    "seconds": 0.8624447750000854,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.20298577700009446,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 764460,
+      "seconds": 0.19441653000012593,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005832205999922735,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6078033680000772,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.14800205699998514,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1330,
+      "seconds": 0.07965303600008156,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005234661000031338,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4949495490000118,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6267224949999672,
+      "delta_probe_seconds": 0.4295951890001106,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1330,
+      "seconds": 0.435905226000159,
+      "delta_probe_seconds": 0.36583122199999707,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0048347849999572645,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 4.940025220000052,
+   "v0.1": {
+    "seconds": 0.9674368959999811,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.2304698840000583,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 801284,
+      "seconds": 0.27530674199988425,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005852401000083773,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6926239340000393,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1827041819999522,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1332,
+      "seconds": 0.09881018700002642,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0056649519999609765,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4924373900000774,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.5565257139999176,
+      "delta_probe_seconds": 0.37388360599993575,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1332,
+      "seconds": 0.4426893580000524,
+      "delta_probe_seconds": 0.3526519269998971,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005154409999931886,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 6.336759185999881,
+   "v0.1": {
+    "seconds": 0.8890247100000579,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.17245829800003776,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 787573,
+      "seconds": 0.228663989000097,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006912785999929838,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.754660389000037,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1755363940001189,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1325,
+      "seconds": 0.0900885720000133,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005877806000171404,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.5053756380000323,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6089147980001144,
+      "delta_probe_seconds": 0.43306669599996894,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1325,
+      "seconds": 0.47337533399991116,
+      "delta_probe_seconds": 0.37841876799984675,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0047737909999341355,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 5.479570759000126,
+   "v0.1": {
+    "seconds": 1.0800941720001447,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2495278229998803,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1981146,
+      "seconds": 0.39677190699990206,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00538343299990629,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8937562659998548,
+    "source_delta": 13332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.31232415099998434,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13292,
+      "seconds": 0.14716807600007087,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005944959000089511,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7053110580000066,
+    "source_delta": 13332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.7231709400000454,
+      "delta_probe_seconds": 0.4264552890001596,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13292,
+      "seconds": 0.4248192109998854,
+      "delta_probe_seconds": 0.33148160799987636,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005680599000015718,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 5.9178561899998385,
+   "v0.1": {
+    "seconds": 1.0024315809998825,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.22584657799984598,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1982724,
+      "seconds": 0.3586588660000416,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008129796000048373,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8639281680000295,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.25298701199994866,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13292,
+      "seconds": 0.11452558500013765,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005704341000182467,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8842457109999486,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.8079294780000055,
+      "delta_probe_seconds": 0.5251338089999535,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13292,
+      "seconds": 0.5511628169999767,
+      "delta_probe_seconds": 0.43454526599998644,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008029434000036417,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 6.893493310999929,
+   "v0.1": {
+    "seconds": 1.333863269999938,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.27804769799990936,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1984670,
+      "seconds": 0.5396197840000241,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006707912000138094,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.9950669879999623,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.33961161799993533,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13294,
+      "seconds": 0.15978333300017766,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007261280999955488,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8985789640000803,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.8042995890000384,
+      "delta_probe_seconds": 0.4893968300000324,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13294,
+      "seconds": 0.575337736000165,
+      "delta_probe_seconds": 0.441075648000151,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007378922999805582,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 6.679844112999945,
+   "v0.1": {
+    "seconds": 1.9757156260000102,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.1733435450000798,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994618,
+      "seconds": 0.2271582270000181,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00707663399998637,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.8275609800000439,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.0521432289999666,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 133020,
+      "seconds": 0.12648444499996003,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007024311000122907,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 2.618782180999915,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.6631490300001133,
+      "delta_probe_seconds": 0.6059041599999091,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 133020,
+      "seconds": 0.4893438869999045,
+      "delta_probe_seconds": 0.37394374299992705,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007092648000025292,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 7.114213524999968,
+   "v0.1": {
+    "seconds": 1.6832252209999297,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.8998782880000817,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994604,
+      "seconds": 0.21372628700009955,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007046144000014465,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.637132074999954,
+    "source_delta": 133330,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.9365339519999907,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132972,
+      "seconds": 0.1287038959999336,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.01707423400011976,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 2.816728844000181,
+    "source_delta": 133330,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.723863016000223,
+      "delta_probe_seconds": 0.5987721609999426,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132972,
+      "seconds": 0.567623913000034,
+      "delta_probe_seconds": 0.43280027900004825,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005956022999953348,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 6.985129080999968,
+   "v0.1": {
+    "seconds": 2.148397412000122,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.403687095000123,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994614,
+      "seconds": 0.21009020899987263,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008309341000085624,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.8135776330000226,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.1436836950001634,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132938,
+      "seconds": 0.13328838300003554,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00801637299991853,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 2.6828826319999735,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.7113881450000008,
+      "delta_probe_seconds": 0.467641403000016,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132938,
+      "seconds": 0.51329742300004,
+      "delta_probe_seconds": 0.38051743400001214,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061154650002208655,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 6.5421462399999655,
+   "v0.1": {
+    "seconds": 0.781555446000084,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.19784174899996287,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.09900792499979616,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.024252540999896155,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7456521159999738,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.21403068500012523,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.05017442600001232,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006436543000063466,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.5555454340001234,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.6929773420001766,
+      "delta_probe_seconds": 0.49711716799993155,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.4508847820000028,
+      "delta_probe_seconds": 0.4126241450001089,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007177941000009014,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 4.125273848999996,
+   "v0.1": {
+    "seconds": 0.6452577600000495,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.15692236800009596,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.0777859059999173,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0049719670000740734,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6261134809999476,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.15983169499986616,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.03770591300008164,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0045871209999859275,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4620115449999957,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.6010971749999499,
+      "delta_probe_seconds": 0.4405525239999406,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.4249553800000285,
+      "delta_probe_seconds": 0.39047744800018336,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00642536200007271,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 4.526339863999965,
+   "v0.1": {
+    "seconds": 0.6879834239998672,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.15138673199999175,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.08341954999991685,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004936383000085698,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6110624709999684,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.15892278999990594,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.03837393499998143,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007069229000080668,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3527505440001732,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.5473567619999358,
+      "delta_probe_seconds": 0.39794141600009425,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 132,
+      "seconds": 0.38904219599999124,
+      "delta_probe_seconds": 0.35511049199999434,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007635109999910128,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 5.858855349999885,
+   "v0.1": {
+    "seconds": 0.7030438389999745,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.17932045199995628,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20045,
+      "seconds": 0.09296152599995366,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0067797510000673356,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7528611879999971,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.2045913819999896,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1327,
+      "seconds": 0.04681608800001413,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006260308000037185,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.5465727839998635,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6162545800000316,
+      "delta_probe_seconds": 0.41730194100000517,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1327,
+      "seconds": 0.3756992230000833,
+      "delta_probe_seconds": 0.3410771950000253,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006172049999804585,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 4.416544121000015,
+   "v0.1": {
+    "seconds": 0.6708135440001115,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.17114493400003994,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20046,
+      "seconds": 0.08023985599993466,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005237808999936533,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6133471890000237,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1496115639999971,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1330,
+      "seconds": 0.0349450189999061,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005826335999927323,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4977504920000229,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6402339910000592,
+      "delta_probe_seconds": 0.4642206169999099,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1330,
+      "seconds": 0.42236953700012236,
+      "delta_probe_seconds": 0.37168240300002253,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007255144000055225,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 7.224223115000086,
+   "v0.1": {
+    "seconds": 0.8266646110000693,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.19981551899991246,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20047,
+      "seconds": 0.09769701099980921,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006010148000086701,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.605207332999953,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1564259269998729,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1327,
+      "seconds": 0.04729250899981707,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006148914000050354,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.452046676000009,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6331489429999237,
+      "delta_probe_seconds": 0.4652348639999673,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1327,
+      "seconds": 0.3945287310000367,
+      "delta_probe_seconds": 0.3503992290000042,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007425238999985595,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 5.179612089999864,
+   "v0.1": {
+    "seconds": 0.8416290110001228,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2631729960000939,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.07678225300014674,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004487618000212024,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7384417549999398,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.28532625499997266,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13306,
+      "seconds": 0.04823899000007259,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0053815750000012486,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.6090262200000325,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.7477716850000888,
+      "delta_probe_seconds": 0.4294239089999792,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13306,
+      "seconds": 0.40985224700011713,
+      "delta_probe_seconds": 0.36638000399989323,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00459263299990198,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 5.386116897999955,
+   "v0.1": {
+    "seconds": 0.8281789919999483,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2629934849999245,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.12142184000003908,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006152771999950346,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8491982200000621,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.24111551200007852,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13311,
+      "seconds": 0.04579071800003476,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006471728999940751,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.508161973000142,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.699468453999998,
+      "delta_probe_seconds": 0.45684394899990366,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13311,
+      "seconds": 0.3817477319998943,
+      "delta_probe_seconds": 0.3250294719998692,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005334887000117305,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 4.586347854999985,
+   "v0.1": {
+    "seconds": 0.7449215090000507,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.27069681499983744,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.09433186899991597,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0059845399998721405,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5878288630001407,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.19492622000007032,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13311,
+      "seconds": 0.03709393999997701,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005243237999820849,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.437053203000005,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.6354614930000935,
+      "delta_probe_seconds": 0.42892581200021596,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 13311,
+      "seconds": 0.3461063950001062,
+      "delta_probe_seconds": 0.312282401000175,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.041253989000097135,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 5.052185942000051,
+   "v0.1": {
+    "seconds": 0.8956192099999498,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.32248145199991995,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.09521961900009046,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006767026000034093,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7264558540000507,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.26095513899986145,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20046,
+      "seconds": 0.042420630999913556,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00520798399998057,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4796623800000361,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.711000869000145,
+      "delta_probe_seconds": 0.4371240030000081,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20046,
+      "seconds": 0.3682928929999889,
+      "delta_probe_seconds": 0.3232183420000183,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004887460999952964,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 4.242618435000168,
+   "v0.1": {
+    "seconds": 0.7354048780000539,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.24530278300017017,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.07638969999993606,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00684108199993716,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8168188320000809,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.3211895720000939,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20046,
+      "seconds": 0.036384572000088156,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00435447099994235,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3435146279998662,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.6483687229999759,
+      "delta_probe_seconds": 0.37973793199989814,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20046,
+      "seconds": 0.316961031999881,
+      "delta_probe_seconds": 0.2826336820000961,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006523261999973329,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 4.215752993000024,
+   "v0.1": {
+    "seconds": 0.8070368219998727,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.327735199000017,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.0750102770000467,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005012268999962544,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7058368660000269,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.2569160579998879,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20048,
+      "seconds": 0.03894451799988019,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005066284999884374,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3303192050000234,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.6249789949999922,
+      "delta_probe_seconds": 0.3828045860000202,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 20048,
+      "seconds": 0.3360447559998647,
+      "delta_probe_seconds": 0.3003427759999795,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0051456369999414164,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 4.189640064000059,
+   "v0.1": {
+    "seconds": 0.529492092000055,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.021443835999889416,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98984,
+      "seconds": 0.11216768000008415,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005761244000041188,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.40726706600003126,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.018379560999846944,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 100,
+      "seconds": 0.01329681599986543,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00446181000006618,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.0802076639999996,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.4113694489999489,
+      "delta_probe_seconds": 0.39468682799997623,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 100,
+      "seconds": 0.2963308060000145,
+      "delta_probe_seconds": 0.2830641349999041,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004750855999873238,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 4.003968650999923,
+   "v0.1": {
+    "seconds": 0.5667423330000929,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.020418712000036976,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97738,
+      "seconds": 0.1287800900001912,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005239438999979029,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.4051160730000447,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.021814639000012903,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 100,
+      "seconds": 0.01148120600009861,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004711111000005985,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 0.9908970280000631,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.3563809610000135,
+      "delta_probe_seconds": 0.3382014960000106,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 100,
+      "seconds": 0.28800314199997956,
+      "delta_probe_seconds": 0.27531639299991184,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004516949999924691,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 4.260026223000068,
+   "v0.1": {
+    "seconds": 0.5588395980000769,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.018763374999934967,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98039,
+      "seconds": 0.12139016500009348,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00548125499994967,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.41654726100000516,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.020789981000007174,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 99,
+      "seconds": 0.01727127999993172,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061701079998783825,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.0389087359999394,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.3836182799998369,
+      "delta_probe_seconds": 0.36601237300010325,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 99,
+      "seconds": 0.296856833999982,
+      "delta_probe_seconds": 0.28431137400002626,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005159132000017053,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 4.23170545999983,
+   "v0.1": {
+    "seconds": 0.6075758810000025,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.02491340200003833,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 793273,
+      "seconds": 0.19412893300000178,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0054589129999840225,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.4731954330000008,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.02660407700000178,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 999,
+      "seconds": 0.017032964000009088,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061489849999816215,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.177120276999858,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.47312427799988654,
+      "delta_probe_seconds": 0.45158044599997993,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 999,
+      "seconds": 0.32002196500002356,
+      "delta_probe_seconds": 0.30385175000014897,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004691095999987738,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 4.183494281000094,
+   "v0.1": {
+    "seconds": 0.6035044350001044,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.022125471999970614,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 781808,
+      "seconds": 0.19803008700000646,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0047617769998851145,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5409508000000187,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.03217185400012568,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 998,
+      "seconds": 0.023331345999849873,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005552258000079746,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.2864805359999991,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.4913512579998951,
+      "delta_probe_seconds": 0.45359232700002394,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 998,
+      "seconds": 0.32260431000008793,
+      "delta_probe_seconds": 0.30412134799985324,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005760436000173286,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 5.820113600000013,
+   "v0.1": {
+    "seconds": 0.7655294159999357,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.03133341099987774,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 785890,
+      "seconds": 0.23440263099996628,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00578188899999077,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.4811965339999915,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.02287044399986371,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1000,
+      "seconds": 0.01852109899982679,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005967975000203296,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3590981990000728,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.4556431400001202,
+      "delta_probe_seconds": 0.4323031940000419,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 1000,
+      "seconds": 0.385192545000109,
+      "delta_probe_seconds": 0.36222140500012756,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004636522999817316,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 5.468206161000126,
+   "v0.1": {
+    "seconds": 0.9288687719999871,
+    "source_delta": 10033,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.05888620600012473,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1998324,
+      "seconds": 0.3861691299998711,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0067002589998992335,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5798997699998836,
+    "source_delta": 10033,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.0968617030000587,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10000,
+      "seconds": 0.027032133999910002,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004775893000214637,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.255986188999941,
+    "source_delta": 10033,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.5110670149999805,
+      "delta_probe_seconds": 0.44450256200002514,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10000,
+      "seconds": 0.3400069650001569,
+      "delta_probe_seconds": 0.3137810079999781,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006304310999894369,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 4.359659003999923,
+   "v0.1": {
+    "seconds": 0.8293193800000154,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.06133078400011982,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2019299,
+      "seconds": 0.34718707899992296,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0051607969999167835,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.49312094600009004,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.07531845199991949,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10107,
+      "seconds": 0.023557167000035406,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004897564999964743,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.2407338780001282,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.49167183500003375,
+      "delta_probe_seconds": 0.43079929900000025,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10107,
+      "seconds": 0.35114804199997707,
+      "delta_probe_seconds": 0.3248803080000471,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006711890999895331,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 4.887809283000024,
+   "v0.1": {
+    "seconds": 0.9336824360000264,
+    "source_delta": 10235,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.09160888899987185,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2034533,
+      "seconds": 0.37288487000000714,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006667002999847682,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5386785850000706,
+    "source_delta": 10235,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.08331169400003091,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10209,
+      "seconds": 0.030132038000147077,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005384429999821805,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4387415310000051,
+    "source_delta": 10235,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.5513898789999985,
+      "delta_probe_seconds": 0.44838006800000585,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 10209,
+      "seconds": 0.3894277649999367,
+      "delta_probe_seconds": 0.3570645100001002,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006948553999791329,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 6.48463893600001,
+   "v0.1": {
+    "seconds": 1.0952617059999739,
+    "source_delta": 103370,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.4672965239999485,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2164932,
+      "seconds": 0.17169447500009483,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005256389999885869,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.9605319980000786,
+    "source_delta": 103370,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.43793815399999403,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 103082,
+      "seconds": 0.0396578770000815,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005741133000128684,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7091208829999687,
+    "source_delta": 103370,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.889892755000119,
+      "delta_probe_seconds": 0.4035367799999676,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 103082,
+      "seconds": 0.37312460899988764,
+      "delta_probe_seconds": 0.3360351730000275,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006038975000137725,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 5.552967596999906,
+   "v0.1": {
+    "seconds": 1.2311918180000703,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 0.5656806879999294,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2381415,
+      "seconds": 0.1757861910000429,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004761404999953811,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.366087984999922,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 0.7926000330000988,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 113401,
+      "seconds": 0.029134981999959564,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004657200000110606,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8035551560001295,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 0.9580737609999233,
+      "delta_probe_seconds": 0.4318522370001574,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 113401,
+      "seconds": 0.3887539319998723,
+      "delta_probe_seconds": 0.36134155700005977,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006901072999880853,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "aggregate",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 6.024511084000096,
+   "v0.1": {
+    "seconds": 1.2237600270000257,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 0.4957881489999636,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2619560,
+      "seconds": 0.1957187339999109,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00447693099999924,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.2655755060000047,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 0.7060717629999544,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 124744,
+      "seconds": 0.03163372100016204,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005828669000038644,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 2.1288669549999213,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 1.1249399259997972,
+      "delta_probe_seconds": 0.5396811969999362,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_totals",
+      "cert": "merge(route: sum/wmean)",
+      "mode": "merge",
+      "recomputed": 124744,
+      "seconds": 0.47865984100008063,
+      "delta_probe_seconds": 0.44535206099999414,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005534094999802619,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  }
+ ]
+}

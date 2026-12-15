@@ -16,7 +16,8 @@ refreshed:
 |---|---|---|
 | `row` | `f(A + B) == f(A) + f(B)` for any row split | run `f` on inserted rows and on deleted rows only |
 | `key(k)` | the same, for splits that keep each value of `k` whole | rerun `f` only on the groups whose key changed |
-| `global` | neither held, or `f` is not deterministic | rerun `f` in full |
+| `merge(k)` (v0.2) | `f(A + B) == merge(f(A), f(B))` per key, with combiners found by testing | combine stored output with `f` of the changed rows only |
+| `global` | none held, or `f` is not deterministic | rerun `f` in full |
 
 Tables are bags of rows (`+` keeps duplicates). Changes flow between stages as signed bags
 (rows to add, rows to remove), so a chain of black-box steps becomes an incremental
@@ -67,6 +68,24 @@ Code, data generator, raw results and the paper are all in this repository.
 
 ![Figure 1: refresh time vs change rate for both pipelines](figures/fig1-runtime.png)
 
+## Version 0.2: four extensions from related work
+
+Each one adapts a mechanism from a paper or tool, recast as a test on a black box (paper §8):
+
+| from | in Cleave | measured effect (1,000,000 rows, same inputs, see [results/v0.2/summary.md](results/v0.2/summary.md)) |
+|---|---|---|
+| Homomorphism calculus (OOPSLA 2025): merge operators | `merge` class; per-column combiners (sum, max, min, first, weighted mean) found by testing splits | aggregate pipeline, append-only 1%: 0.929 s → 0.539 s |
+| Enzyme (SIGMOD 2026): cost-based strategy choice | per-stage cost line learned from timings; full recompute when cheaper | per-row pipeline, random 1%: 1.024 s → 0.745 s |
+| Metamorphic testing: relations on related inputs | delta probing: re-test each certificate on arriving rows plus stored rows sharing a value | caught 2 of 3 planted wrong certificates on the first affected refresh; costs 0.35 to 0.48 s per stage per refresh |
+| CocoIndex: fingerprints of code it reaches | fingerprints follow helper functions, closures and module constants | fixes a v0.1 bug: editing a helper did not trigger a reprobe |
+
+The honest part:
+- Delta probing on every refresh roughly doubled refresh time at small change rates.
+- Merging made more float rank ties break differently than a full recompute. Exact end-to-end matches on the aggregate pipeline were 29 of 36, against 35 of 36 for v0.1. Every stage still matched its own recompute in all 324 refreshes.
+- Delta probing cannot see size-dependent bugs. Only the audit catches those.
+
+![Figure 3: v0.1 vs v0.2 on the aggregate pipeline](figures/fig3-v02-runtime.png)
+
 ## Quick start
 
 ```bash
@@ -113,6 +132,10 @@ python benchmarks/probe_suite.py     # classifier accuracy  -> results/probe_sui
 python benchmarks/runtime.py         # refresh timings      -> results/runtime.json (about 10 min)
 python benchmarks/summarize.py       # -> results/summary.md
 python benchmarks/figures.py         # -> figures/*.png|svg|pdf (light and dark)
+python benchmarks/probe_suite.py v0.2                # v0.2 suite -> results/v0.2/probe_suite.json
+python benchmarks/runtime_v02.py aggregate           # also: per-row, vectorized (each about 25 min)
+python benchmarks/detection_v02.py                   # -> results/v0.2/detection.json
+python benchmarks/summarize_v02.py                   # -> results/v0.2/summary.md
 ```
 
 ## Repository layout

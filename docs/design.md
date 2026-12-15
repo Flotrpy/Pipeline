@@ -1,6 +1,6 @@
 # Cleave design specification
 
-Version 0.1.0. This document is the reference for how Cleave behaves. The paper
+Version 0.2.0. This document is the reference for how Cleave behaves. The paper
 (`paper/cleave-paper.md`) explains why.
 
 ## 1. Terms
@@ -11,7 +11,9 @@ Version 0.1.0. This document is the reference for how Cleave behaves. The paper
 | transform | a Python callable `DataFrame -> DataFrame` |
 | stage | a named transform in a pipeline (`cleave.Stage`) |
 | change, delta | a pair of bags `(inserted, deleted)` |
-| certificate | the probe's verdict for a stage: `row`, `key(k)` or `global`, plus a code fingerprint |
+| certificate | the probe's verdict for a stage: `row`, `key(k)`, `merge(k: combiners)` or `global`, plus a code fingerprint |
+| combiner | how one output column of a `merge` stage combines across partial results: `sum`, `max`, `min`, `first` (constant per key) or `wmean:<w>` (mean weighted by the summed column `w`) |
+| delta probe | a small re-test of a stage's certificate on rows that just arrived (v0.2) |
 | audit | a full recompute of one stage, compared with the incremental result |
 
 ## 2. Contract for transforms
@@ -56,7 +58,9 @@ is `old` in the next, so its sort is reused.
 
 ## 5. Probe (`cleave/probe.py`)
 
-Defaults: `sample_rows=4000`, `trials=8`, `max_key_cols=2`, `augment=True`, `seed=0`.
+Defaults: `sample_rows=4000`, `trials=8`, `max_key_cols=2`, `augment=True`, `merge=True`, `seed=0`.
+`extra` (a DataFrame) is appended to the sample after sampling; the pipeline uses it to
+make sure re-probes see the rows that exposed a violation.
 
 1. Sample up to `sample_rows` rows without replacement.
 2. If `augment`: append `len // 10` rows re-sampled with replacement, then shuffle.
@@ -73,11 +77,27 @@ Defaults: `sample_rows=4000`, `trials=8`, `max_key_cols=2`, `augment=True`, `see
    passes replaces `c`.
 8. If no single column passed: try pairs among the 8 finest columns with
    `nunique <= n/2`.
-9. Otherwise: `global`.
+9. Merge search (v0.2, if `merge`): with the key found in steps 6 to 8, or the empty key
+   if none was found, require that `f`'s output contains the key columns and has one row
+   per key value (exactly one row for the empty key). For each other output column, the
+   candidates are `max`/`min` for booleans; `sum`/`max`/`min` for numbers, plus
+   `wmean:<w>` for floats and every integer column `w`; and `first` for anything else.
+   Run `trials` arbitrary row splits plus one single-row split. On each split, keep only
+   the candidates for which `merge(f(A), f(B))` reproduces `f(A + B)` column by column
+   (floats to 1e-9 relative). If every column keeps a candidate and every `wmean` weight
+   is a `sum` column: `merge`, using the first surviving candidate per column.
+10. Otherwise: `global`.
 
-`fingerprint(f)` is the SHA-256 of the function's bytecode, constants and names. It
-detects code edits, but not changes to closed-over variables or globals. If those change,
-delete the state file.
+A `merge` certificate is *invertible* if every combiner is `sum`, `first` or `wmean`.
+Only invertible merges can absorb deletions.
+
+`fingerprint(f)` (v0.2) is a SHA-256 over the function's bytecode, constants and names,
+and recursively over everything it reaches: global functions it calls (helpers), nested
+code objects, closure cells, and module-level constants it reads (numbers, strings,
+dicts, lists, tuples, sets, compiled regexes). Library modules (pandas, numpy, polars,
+pyarrow, re) are not followed. v0.1 hashed only the top-level function, so an edit to a
+helper went unnoticed. Changes to objects of other types (class instances, data loaded
+at import time) are still not seen: delete the state file after changing those.
 
 ## 6. Refresh (`cleave/pipeline.py`)
 
@@ -91,20 +111,44 @@ Incremental run, per stage, given input change `(I, D)`:
 | any, `I` and `D` empty | skip; downstream receives an empty change |
 | `row` | `oi = f(I)`, `od = f(D)` |
 | `key(k)` | `K = keys(I + D)`; `oi = f(new_input[k in K])`, `od = f(old_input[k in K])` |
+| `merge(k)` | `merge(old_output[k in K], f(I), −f(D))`, where −f(D) negates `sum` columns; groups with no remaining input rows are dropped. Non-invertible merges with deletions use the `key(k)` rule (the `global` rule if `k` is empty) |
 | `global` | `diff(old_output, f(new_input))` |
 
 For `row` and `key`, `(oi, od)` are reduced to a net change with `diff(od, oi)`, so rows
 recomputed identically cancel. If `apply` reports `missing > 0`, the stage falls back to
 a full recompute (`mode = "fallback"`).
 
-Audit: with probability `audit_rate` for each non-global stage, compute `f(new_input)` in
-full. On a mismatch, demote the certificate to `global` (with a note), keep the full
-result, and send `diff(old_output, full)` downstream.
+**Cost model (v0.2).** Every call of a stage's transform is timed, and a line
+`t = c0 + r·rows` is fitted by least squares to the last 32 calls (an average rate if the
+row counts are all equal). Before an incremental refresh, Cleave estimates
+`calls·c0 + r·rows_incremental` (rows passed to `f`: the delta for `row`/`merge`, old plus
+new rows of the touched groups for `key`) and `c0 + r·rows_input` for a full recompute. If
+the full estimate is lower, the stage is recomputed in full (`mode = "full(cost)"`). The
+model counts only time spent inside `f`, not Cleave's own bookkeeping.
+
+**Delta probe (v0.2).** With probability `delta_probe` per incremental refresh of a
+`row`, `key` or `merge` stage that received inserted rows:
+`X` = up to 64 inserted rows. `S` = stored input rows that share a value with `X` in some
+column (a few per column), rows sharing `X`'s key (`key`/`merge`), and 64 random rows.
+- `row`: check `f(S + X) == f(S) + f(X)`.
+- `merge`: check `f(S + X) == merge(f(S), f(X))` (floats to 9 decimals).
+- `key`: take up to 3 of `X`'s key values, `X'` = all new-input rows of those groups,
+  `S` without those groups; check `f(S + X') == f(S) + f(X')`.
+On a violation, the stage is re-probed with `S + X` forced into the sample. If the new
+certificate equals the old one, it is set to `global`. The stage is then recomputed in
+full for this run.
+
+**Audit.** With probability `audit_rate` for each non-global stage, compute `f(new_input)`
+in full. If it equals the incremental result, nothing happens. If they differ only after
+rounding floats to 6 decimals (float drift from merging), the full result replaces the
+stored one and the certificate is kept ("re-based"). Otherwise the certificate is demoted
+to `global` (with a note), the full result is kept, and `diff(old_output, full)` is sent
+downstream.
 
 ## 7. State
 
 `Pipeline.save(path)` pickles certificates, every stage output, the source snapshot, the
-run counter and `HASH_BACKEND`. Memory and disk use are about the size of the source
+run counter, the cost-model observations and `HASH_BACKEND`. Memory and disk use are about the size of the source
 plus every intermediate output.
 
 **Security:** loading a pickle runs code. Only load state files you created.
@@ -118,7 +162,7 @@ cleave run   --pipeline FILE.py --input DATA --state .cleave/state.pkl [--output
 
 `FILE.py` must define `STAGES = [Stage(...), ...]`. Parquet needs `pyarrow`.
 
-## 9. Not supported (v0.1)
+## 9. Not supported (v0.2)
 
 - stages with two changing inputs (joins between two changing tables);
 - streaming or partial reads of the source (the full export is read and hashed each run);

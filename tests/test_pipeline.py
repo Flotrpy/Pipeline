@@ -31,7 +31,7 @@ def test_audit_demotes_wrong_certificate():
     rng = np.random.default_rng(0)
     df = pd.DataFrame({"id": np.arange(2000), "v": rng.permutation(2000) * 7})
     stages = [Stage("dedup", lambda d: d[["v"]].drop_duplicates())]
-    p = Pipeline(stages, audit_rate=1.0, probe_kwargs={"augment": False})
+    p = Pipeline(stages, audit_rate=1.0, probe_kwargs={"augment": False}, delta_probe=False)
     p.run(df)
     assert p.certs[0].kind == "row"                         # wrong, sample had no duplicate v
     cur = pd.concat([df, pd.DataFrame({"id": [5000], "v": [int(df.v.iloc[0])]})], ignore_index=True)
@@ -51,3 +51,63 @@ def test_code_change_triggers_reprobe(tmp_path):
     rep = q.run(df)
     assert rep.stages[0].note == "probed"
     assert bag_equal(Table.of(df.assign(w2=df.weight_kg * 2)), Table.of(q.output))
+
+
+def _route_totals(d):
+    return d.groupby("route", as_index=False).agg(
+        shipments=("cost_usd", "size"), total_cost=("cost_usd", "sum"),
+        avg_cost=("cost_usd", "mean"), max_transit_h=("transit_h", "max"))
+
+
+def test_merge_stage_matches_full_with_updates_and_deletes():
+    stages = [Stage("clean", clean), Stage("totals", _route_totals), Stage("share", cost_share)]
+    df = make_shipments(20_000, n_routes=200)
+    p = Pipeline(stages, cost_model=False)
+    p.run(df)
+    assert p.certs[1].kind == "merge" and p.certs[1].key == ("route",)
+    cur = df
+    for i, frac in enumerate([0.001, 0.02, 0.2]):
+        cur = mutate(cur, frac, seed=i + 1)
+        p.run(cur)
+        ref = Table.of(full_run(stages, cur))
+        assert bag_equal(ref, Table.of(p.output)) or _close_enough(ref, p.output)
+
+
+def test_merge_append_only_uses_merge_path():
+    stages = [Stage("clean", clean), Stage("totals", _route_totals)]
+    df = make_shipments(20_000, n_routes=200)
+    p = Pipeline(stages, cost_model=False)
+    p.run(df)
+    extra = make_shipments(300, n_routes=200, seed=9).assign(shipment_id=lambda d: d.shipment_id + 10**6)
+    rep = p.run(pd.concat([df, extra], ignore_index=True))
+    assert rep.stages[1].mode == "merge"
+    assert rep.stages[1].rows_recomputed == rep.stages[1].delta_in      # never touched old groups' rows
+    ref = Table.of(full_run(stages, pd.concat([df, extra], ignore_index=True)))
+    assert _close_enough(ref, p.output)
+
+
+def _close_enough(ref, out):
+    from cleave.pipeline import _close
+    return _close(ref, Table.of(out))
+
+
+def test_delta_probe_catches_wrong_row_certificate_without_audit():
+    df = pd.DataFrame({"id": np.arange(2000), "v": np.random.default_rng(0).permutation(2000) * 7})
+    stages = [Stage("dedup", lambda d: d[["v"]].drop_duplicates())]
+    p = Pipeline(stages, audit_rate=0.0, probe_kwargs={"augment": False})
+    p.run(df)
+    assert p.certs[0].kind == "row"
+    cur = pd.concat([df, pd.DataFrame({"id": [5000], "v": [int(df.v.iloc[0])]})], ignore_index=True)
+    rep = p.run(cur)
+    assert rep.stages[0].delta_probe_ok is False and rep.stages[0].mode == "reprobed"
+    assert p.certs[0].kind != "row"
+    assert bag_equal(Table.of(full_run(stages, cur)), Table.of(p.output))
+
+
+def test_cost_model_switches_to_full_when_cheaper():
+    df = make_shipments(30_000, n_routes=50)
+    stages = [Stage("clean", clean), Stage("route_stats", route_stats)]
+    p = Pipeline(stages)
+    p.run(df)
+    rep = p.run(mutate(df, 0.05, seed=3))       # touches every route: key work ~2x a full run
+    assert rep.stages[1].mode == "full(cost)"

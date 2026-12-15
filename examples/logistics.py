@@ -83,6 +83,19 @@ def route_stats(df: pd.DataFrame) -> pd.DataFrame:
     }).reset_index()
 
 
+def route_totals(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-route totals and averages. Unlike route_stats it has no median, so
+    Cleave can find a merge operator (sum, and mean weighted by the count)."""
+    g = df.groupby("route", sort=False)
+    return pd.DataFrame({
+        "shipments": g.size(),
+        "total_cost": g["cost_usd"].sum(),
+        "avg_cost_per_kg": g["cost_per_kg"].mean(),
+        "late_shipments": g["late"].sum().astype("int64"),
+        "total_weight": g["weight_kg"].sum(),
+    }).reset_index()
+
+
 def cost_share(df: pd.DataFrame) -> pd.DataFrame:
     """Global: each route's share of total cost and its rank."""
     out = df.copy()
@@ -91,12 +104,20 @@ def cost_share(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def mutate(df: pd.DataFrame, frac: float, seed: int, routes: list | None = None) -> pd.DataFrame:
+def mutate(df: pd.DataFrame, frac: float, seed: int, routes: list | None = None,
+           append_only: bool = False) -> pd.DataFrame:
     """Simulate the next export: update, delete and insert about frac*n rows in total.
 
     If `routes` is given, all changes land on those routes (a localized re-export).
+    If `append_only`, the export only gains frac*n new rows (a growing log).
     """
     rng = np.random.default_rng(seed)
+    if append_only:
+        k = max(1, int(round(frac * len(df))))
+        new = df.iloc[rng.choice(len(df), k)].copy()
+        new["shipment_id"] = np.arange(k) + int(df["shipment_id"].max()) + 1
+        new["cost_usd"] = np.char.add("$", np.round(rng.gamma(3.0, 60.0, k), 2).astype(str))
+        return pd.concat([df, new], ignore_index=True)
     out = df.copy()
     pool = np.flatnonzero(out["route"].isin(routes).to_numpy()) if routes else np.arange(len(out))
     k = max(1, int(round(frac * len(df) / 3)))

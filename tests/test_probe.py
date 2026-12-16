@@ -83,3 +83,9 @@ def test_fingerprint_follows_helpers_and_constants():
     m1, m2 = build("def helper(v):\n    return TABLE"), build("def helper(v):\n    return TABLE")
     m2.TABLE["st"] = "st."
     assert fingerprint(m1.stage) != fingerprint(m2.stage)
+
+
+def test_missing_key_values_get_their_own_group():
+    rng = np.random.default_rng(0)
+    d = pd.DataFrame({"k": ["a"] * 50 + [None] * 50, "x": rng.random(100)})
+    assert probe(lambda t: t.assign(m=t.x.sum()), d).kind == GLOBAL

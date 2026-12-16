@@ -70,7 +70,8 @@ make sure re-probes see the rows that exposed a violation.
 5. Row test: `trials` random masks with a split proportion drawn from U(0.1, 0.9), plus one
    single-row mask. Every split must satisfy `f(A) + f(B) == f(A + B)`. On success: `row`.
 6. Key test, for each column with `2 <= nunique < n`, ordered by `nunique` descending:
-   `trials` splits that assign whole groups at random. The first column where every split
+   `trials` splits that assign whole groups at random. Groups are the distinct row hashes
+   of the key columns, so missing values form their own group. The first column where every split
    passes is kept.
 7. Refinement: for the kept column `c`, try `(c, c')` for every other candidate `c'` whose
    pair has more groups than `c` and fewer than `n`, finest first. The first pair that
@@ -88,8 +89,9 @@ make sure re-probes see the rows that exposed a violation.
    is a `sum` column: `merge`, using the first surviving candidate per column.
 10. Otherwise: `global`.
 
-A `merge` certificate is *invertible* if every combiner is `sum`, `first` or `wmean`.
-Only invertible merges can absorb deletions.
+A `merge` certificate is *invertible* if every combiner is `sum` or `wmean`. Only
+invertible merges can absorb deletions. `first` is not invertible: if a key-constant value
+changes, the stored value would win over the new one (fixed in 0.2.1).
 
 `fingerprint(f)` (v0.2) is a SHA-256 over the function's bytecode, constants and names,
 and recursively over everything it reaches: global functions it calls (helpers), nested
@@ -111,7 +113,7 @@ Incremental run, per stage, given input change `(I, D)`:
 | any, `I` and `D` empty | skip; downstream receives an empty change |
 | `row` | `oi = f(I)`, `od = f(D)` |
 | `key(k)` | `K = keys(I + D)`; `oi = f(new_input[k in K])`, `od = f(old_input[k in K])` |
-| `merge(k)` | `merge(old_output[k in K], f(I), −f(D))`, where −f(D) negates `sum` columns; groups with no remaining input rows are dropped. Non-invertible merges with deletions use the `key(k)` rule (the `global` rule if `k` is empty) |
+| `merge(k)` | `merge(old_output[k in K], f(I), −f(D))`, where −f(D) negates `sum` columns; groups with no remaining input rows are dropped. Non-invertible merges (any `max`, `min` or `first`) with deletions use the `key(k)` rule (the `global` rule if `k` is empty) |
 | `global` | `diff(old_output, f(new_input))` |
 
 For `row` and `key`, `(oi, od)` are reduced to a net change with `diff(od, oi)`, so rows
@@ -148,7 +150,9 @@ downstream.
 ## 7. State
 
 `Pipeline.save(path)` pickles certificates, every stage output, the source snapshot, the
-run counter, the cost-model observations and `HASH_BACKEND`. Memory and disk use are about the size of the source
+run counter, the cost-model observations, `HASH_BACKEND` and the stage names. `load`
+ignores (with a warning, returning `False`) state saved for a different list of stages, so
+adding or removing a stage leads to a full run instead of stale or misaligned outputs. Memory and disk use are about the size of the source
 plus every intermediate output.
 
 **Security:** loading a pickle runs code. Only load state files you created.

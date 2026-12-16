@@ -111,3 +111,35 @@ def test_cost_model_switches_to_full_when_cheaper():
     p.run(df)
     rep = p.run(mutate(df, 0.05, seed=3))       # touches every route: key work ~2x a full run
     assert rep.stages[1].mode == "full(cost)"
+
+
+def test_first_combiner_with_deletions_stays_correct():
+    """A key-constant column changing value must not keep the stored value."""
+    rng = np.random.default_rng(0)
+    d = pd.DataFrame({"route": rng.integers(0, 50, 3000).astype(str), "x": rng.random(3000).round(3)})
+    d["region"] = "G" + (d.route.astype(int) // 10).astype(str)
+    f = lambda t: t.groupby("route", as_index=False).agg(region=("region", "first"), n=("x", "size"))  # noqa: E731
+    p = Pipeline([Stage("s", f)], cost_model=False, delta_probe=0.0)
+    p.run(d)
+    assert p.certs[0].kind == "merge" and not p.certs[0].invertible
+    d2 = d.copy()
+    d2.loc[d2.route == "7", "region"] = "MOVED"
+    p.run(d2)
+    assert bag_equal(Table.of(f(d2)), Table.of(p.output))
+
+
+def test_load_ignores_state_from_a_different_pipeline(tmp_path):
+    import warnings
+    d = make_shipments(2_000, n_routes=20)
+    a = Pipeline([Stage("a", lambda t: t[t.weight_kg > 1]), Stage("b", lambda t: t.assign(y=1))])
+    a.run(d)
+    a.save(tmp_path / "s.pkl")
+    for stages in ([Stage("a", lambda t: t[t.weight_kg > 1])],
+                   [Stage("a", lambda t: t[t.weight_kg > 1]), Stage("b", lambda t: t.assign(y=1)),
+                    Stage("c", lambda t: t)]):
+        q = Pipeline(stages)
+        with warnings.catch_warnings(record=True):
+            warnings.simplefilter("always")
+            assert q.load(tmp_path / "s.pkl") is False
+        q.run(d)
+        assert bag_equal(Table.of(full_run(stages, d)), Table.of(q.output))

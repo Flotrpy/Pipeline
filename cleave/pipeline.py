@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import pickle
 import time
+import warnings
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -165,7 +166,8 @@ class Pipeline:
     # ---------------------------------------------------------------- state
     def save(self, path: str | Path) -> None:
         state = {"certs": self.certs, "outs": self.outs, "src": self.src, "runs": self.runs,
-                 "costs": [list(c.obs) for c in self.costs], "hash_backend": HASH_BACKEND}
+                 "costs": [list(c.obs) for c in self.costs], "hash_backend": HASH_BACKEND,
+                 "stages": [st.name for st in self.stages]}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "wb") as fh:
             pickle.dump(state, fh, protocol=pickle.HIGHEST_PROTOCOL)
@@ -176,6 +178,14 @@ class Pipeline:
             return False
         with open(p, "rb") as fh:
             state = pickle.load(fh)
+        names = [st.name for st in self.stages]
+        saved = state.get("stages")          # absent in state files from before 0.2.1
+        if (saved is not None and saved != names) or len(state["certs"]) != len(self.stages):
+            # the pipeline's shape changed: cached outputs no longer line up with
+            # the stages, so ignore the state and start with a full run
+            warnings.warn(f"state in {p} was saved for stages {state.get('stages')}, not {names}; "
+                          "ignoring it and running in full", stacklevel=2)
+            return False
         self.certs, self.outs, self.src, self.runs = state["certs"], state["outs"], state["src"], state["runs"]
         for c, obs in zip(self.costs, state.get("costs", [])):
             c.obs.extend(obs)

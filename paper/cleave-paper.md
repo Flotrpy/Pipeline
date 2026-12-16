@@ -404,9 +404,13 @@ $f(I) ⊎ f(D)$. Then the rows of $f(T')$ for $K$ are $\text{merge}_c(f(T)|_K, f
 Here $-f(D)$ negates the `sum` columns, which also inverts `wmean` because its numerator is
 computed as value × weight. Groups left with no input rows are dropped. Rows outside $K$
 are unchanged. Rule 3 never reads the stored *input* of the touched groups, which Rule 2
-must. Deletions need every combiner to be invertible (`sum`, `first`, `wmean`). The
+must. Deletions need every combiner to be invertible (`sum`, `wmean`). The
 homomorphism-calculus paper does not cover deletions as far as I read it. Cleave's own
-answer is narrow: a stage with `max` or `min` that sees a deletion falls back to Rule 2.
+answer is narrow: a stage with `max`, `min` or `first` that sees a deletion falls back to
+Rule 2. Version 0.2.0 wrongly counted `first` as invertible. If every row of a key was
+replaced with rows carrying a new key-constant value, the stored value won and the output
+went stale. An automated review of the pull request found this, and 0.2.1 fixes it with a
+regression test. None of the measured configurations used `first`.
 
 On the v0.2 probe suite (33 transforms, the 26 of §5.3 plus 7 aggregations, 5 seeds), the
 probe chose the exact class in 165 of 165 runs with duplicate injection. That includes

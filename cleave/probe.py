@@ -22,7 +22,7 @@ from typing import Callable, Optional
 import numpy as np
 import pandas as pd
 
-from .bag import Table, bag_equal, concat
+from .bag import Table, bag_equal, concat, row_hashes
 
 ROW, KEY, MERGE, GLOBAL = "row", "key", "merge", "global"
 Transform = Callable[[pd.DataFrame], pd.DataFrame]
@@ -49,8 +49,10 @@ class Certificate:
 
     @property
     def invertible(self) -> bool:
-        """MERGE results can absorb deletions (only sums and key-constant columns)."""
-        return self.kind == MERGE and all(v in ("sum", "first") or v.startswith("wmean:")
+        """MERGE results can absorb deletions: only sums and weighted means can be
+        subtracted. A `first` column cannot: if a key's value changes, the stored
+        value would win over the new one, so deletions use the key rule instead."""
+        return self.kind == MERGE and all(v == "sum" or v.startswith("wmean:")
                                           for v in self.combiners.values())
 
 
@@ -335,8 +337,9 @@ def probe(
 
     # KEY: splits that keep every key group whole.
     def key_holds(key: tuple) -> bool:
-        codes = (pd.MultiIndex.from_frame(s[list(key)]).factorize()[0] if len(key) > 1
-                 else pd.factorize(s[key[0]])[0])
+        # factorize row hashes of the key columns: missing values get their own
+        # group (pd.factorize would code them -1, which indexes the last group)
+        codes = pd.factorize(row_hashes(s[list(key)]))[0]
         ngroups = codes.max() + 1
         for _ in range(trials):
             side = rng.random(ngroups) < rng.uniform(0.2, 0.8)

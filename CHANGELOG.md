@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 (2026-12-16)
+
+Fixes from code review of the pull request; each has a regression test.
+
+- `merge`: a `first` combiner is no longer treated as invertible. A deletion that changed
+  a key-constant value used to leave the old value in the output.
+- Probe key splits: missing key values now form their own group (they were coded -1 and
+  joined the last group, so a whole-table transform could pass as key-local).
+- `Pipeline.load` records stage names and ignores state saved for a different list of
+  stages (removing a stage returned stale output; adding one raised IndexError).
+- The v0.2 probe suite was rerun under 0.2.1: all 330 runs got the same class as before.
+  results/v0.2/probe_suite.json keeps the original run, whose timings the paper quotes.
+
 ## 0.2.0 (2026-12-15)
 
 Four extensions adapted from related work; see paper §8 and results/v0.2/.

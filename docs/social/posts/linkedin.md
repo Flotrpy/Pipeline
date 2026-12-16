@@ -1,12 +1,10 @@
-I built Cleave, an open-source incremental ETL tool for plain Python pipelines.
+I built Cleave, an open-source incremental ETL tool for plain Python pipelines, and v0.3 is out.
 
-Most small ETL jobs rerun every step on the whole export each day, even when only a few rows changed. Existing incremental tools need analysable SQL, a change log, or hand-written merge logic. Cleave needs none. It runs each step on random halves of a sample of real data and checks whether the outputs add up. That tells it whether a step can be updated row by row, per group, by merging, or only by a full rerun.
+Most small ETL jobs rerun every step on the whole export each day, even when only a few rows changed. Cleave needs no change log, no analysable SQL and no hand-written merge logic. It runs each step on random halves of a sample of real data and checks whether the outputs add up. That tells it whether a step can be updated row by row, per group, by merging partial results, or only by a full rerun.
 
-On a synthetic 1,000,000-row logistics export, a pipeline with per-row Python cleaning refreshed in 0.723 s against 3.360 s for a full rerun when 0.01% of rows changed. With only fast vectorized pandas steps, Cleave was slower (0.751 s against 0.597 s), because hashing the export to find changes costs more than rerunning. 47 of 48 refreshes matched a full rerun exactly; the one miss was a floating-point tie.
+The honest part: the first version lost to just rerunning cheap vectorized pandas pipelines, because finding the change meant hashing all 1,000,000 rows. Version 0.3 splits the CSV export into content-defined chunks and never parses chunks it has seen before. A 0.01% change now refreshes in 1.315 s against 2.447 s for a full rerun, and the cheap pipeline wins 7 of 8 tested configurations. It still loses at 10% scattered changes. With a CDC feed, a new mode skips change detection entirely.
 
-Version 0.2 adapts ideas from recent research and tools, which cut an append-only refresh from 0.929 s to 0.539 s and caught two of three planted errors on the first refresh they mattered.
-
-Limits: one machine, synthetic data, test suites I wrote, and probing can find problems but cannot prove a step is safe. Not peer reviewed.
+Limits: one machine, synthetic data, test suites I wrote myself, and probing can find problems but cannot prove a step is safe. Not peer reviewed.
 
 Code, data, results and the paper: https://github.com/Flotrpy/Pipeline
 

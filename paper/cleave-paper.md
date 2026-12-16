@@ -1,6 +1,6 @@
 ---
 title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
-author: "florpty"
+author: "Affan Shaik"
 date: "December 2026 · Version 0.3 · Preprint, not peer reviewed"
 abstract: |
   Incremental view maintenance can refresh a derived table much faster than recomputing

@@ -1,2 +1,2 @@
-Cleave: incremental ETL that never reads your code. It runs each step on random halves of the data to learn how to update it. 1M rows: 0.723 s vs 3.360 s full rerun with per-row cleaning, but slower on cheap pandas steps. Synthetic data, one machine.
+Cleave: incremental ETL that never reads your code. It tests each step on halves of the data, and v0.3 parses only changed chunks of the CSV. 1M rows, 0.01% changed: 1.315 s vs 2.447 s full rerun. Still slower at 10% scattered changes.
 https://github.com/Flotrpy/Pipeline

@@ -1,25 +1,29 @@
-<!-- post 1/5 | attach: fig1-runtime.png -->
-I built Cleave, an incremental ETL tool that never reads your code. It runs each pipeline step on random halves of the data and checks whether the outputs add up, then updates only what changed.
+<!-- post 1/6 | attach: fig5-v03-runtime.png -->
+I built Cleave, an incremental ETL tool that never reads your code. v0.1 lost to just rerunning cheap pandas pipelines.
 
-On cheap pandas pipelines it lost to just rerunning.
+v0.3 reads only the parts of the CSV export that changed. Now the cheap pipeline wins 7 of 8 configurations.
 
-<!-- post 2/5 | attach: none -->
-If f(A)+f(B) equals f(A+B) for any split, the step is row-local: run it on new and deleted rows only. If it holds only when each route stays on one side, rerun only touched routes. If neither holds, rerun it all.
+<!-- post 2/6 | attach: none -->
+How it works: run each step on random halves of the data. If f(A)+f(B) equals f(A+B), the step is row-local: only new and deleted rows go through it. If that holds only per route, only touched routes rerun. If neither holds, rerun the step.
 
-<!-- post 3/5 | attach: fig2-probe.png -->
-The probe lied once. drop_duplicates() passed as row-local in 5 of 5 seeds, because the sample had no duplicate rows to fail on.
+<!-- post 3/6 | attach: fig1-runtime.png -->
+Why v0.1 lost: with no change log, it hashed all 1M rows to find what changed.
 
-The fix was to inject duplicates into every probe sample. Unsafe results went from 5 of 130 to 0 of 130.
+Vectorized pipeline, 0.01% changed: 0.751 s vs 0.597 s for a full rerun.
 
-<!-- post 4/5 | attach: fig3-v02-runtime.png -->
-1M rows, median of 3:
-per-row cleaning, 0.01% changed: 0.723 s vs 3.360 s full rerun
-vectorized only: 0.751 s vs 0.597 s (Cleave slower)
-v0.2 merge class, 1% appended: 0.929 s to 0.539 s
+The transforms were never the cost. Reading the input was.
 
-Hashing the export is the floor.
+<!-- post 4/6 | attach: none -->
+v0.3 splits the CSV into content-defined chunks and fingerprints each. Chunks seen before are never parsed.
 
-<!-- post 5/5 | attach: none -->
-Caveats: one machine, synthetic data, 3 runs per point, test suites I wrote myself, and probing can't prove safety. 47 of 48 v0.1 refreshes matched exactly; the miss was a float tie.
+106 MB export, 0.01% changed: 1.315 s vs 2.447 s full rerun (68 of 15,723 chunks parsed). 0.1% appended: 1.000 s vs 2.408 s.
+
+<!-- post 5/6 | attach: fig4-detection.png -->
+It also checks itself. A step wrongly classified as mergeable got caught by re-testing the arriving rows on the first bad refresh, every run.
+
+A step that only misbehaves above a size limit is invisible to that check. Only a full audit catches it.
+
+<!-- post 6/6 | attach: none -->
+Limits: one machine, synthetic data, 3 runs per point, test suites I wrote, still slower at 10% scattered changes (3.456 s vs 2.499 s), and probing can't prove safety.
 
 Code, data, paper: https://github.com/Flotrpy/Pipeline

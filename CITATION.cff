@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use Cleave or split probing, please cite it as below."
 title: "Cleave: incremental ETL for black-box transforms, driven by split probing"
 authors:
-  - alias: florpty
+  - given-names: Affan
+    family-names: Shaik
 version: 0.3.0
 date-released: 2026-12-15
 license: Apache-2.0
@@ -16,6 +17,7 @@ preferred-citation:
   type: article
   title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
   authors:
-    - alias: florpty
+    - given-names: Affan
+      family-names: Shaik
   year: 2026
   status: preprint

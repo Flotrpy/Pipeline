@@ -9,7 +9,7 @@ description = "Incremental ETL for black-box transforms, driven by split probing
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
-authors = [{ name = "florpty" }]
+authors = [{ name = "Affan Shaik" }]
 dependencies = ["pandas>=2.1", "numpy>=1.26", "polars>=1.0", "pyarrow>=14"]
 keywords = ["etl", "incremental", "data-pipeline", "pandas", "view-maintenance"]
 classifiers = [

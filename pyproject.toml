@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cleave-etl"
+version = "0.3.0"
+description = "Incremental ETL for black-box transforms, driven by split probing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "florpty" }]
+dependencies = ["pandas>=2.1", "numpy>=1.26", "polars>=1.0", "pyarrow>=14"]
+keywords = ["etl", "incremental", "data-pipeline", "pandas", "view-maintenance"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Development Status :: 3 - Alpha",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "matplotlib>=3.8"]
+
+[project.scripts]
+cleave = "cleave.cli:main"
+
+[tool.setuptools]
+packages = ["cleave"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

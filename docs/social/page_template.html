@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleave launch posts</title>
+<meta name="claude:search" content="A copy-and-paste page of launch posts for Cleave, an incremental ETL tool, with tabs for DEV Community, X, Bluesky, LinkedIn, Hacker News, Reddit and image alt text. Each text block has a Copy button and a live character count. Plain white layout with thin grey borders, also in dark mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#ededed);--muted:light-dark(#4a4a4a,#b4b4b4);--line:light-dark(#dcdcdc,#333333);--block:light-dark(#f4f4f4,#1c1c1c);--ok:light-dark(#0a7a3d,#5fd18f);--bad:light-dark(#b3261e,#ff8a80);--link:light-dark(#0b5394,#8ab4f8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:920px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 24px}
+label{display:block;font-weight:500;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:28px 0 24px}
+nav a{padding:10px 14px;color:var(--muted);text-decoration:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;margin-bottom:-1px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--line);background:var(--bg);font-weight:500}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+h3{font-size:15px;margin:0;font-weight:600}
+ol{padding-left:22px;margin:0 0 20px}li{margin:4px 0}
+.blk{border:1px solid var(--line);border-radius:8px;margin:0 0 18px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.head .meta{color:var(--muted);font-size:14px}
+.head .count{margin-left:auto;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count.over{color:var(--bad);font-weight:600}
+pre{margin:0;padding:12px 14px;background:var(--block);white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:460px;overflow:auto}
+button{font:inherit;font-size:14px;min-height:36px;min-width:72px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.done{color:var(--ok);border-color:var(--ok)}
+.note{border-left:3px solid var(--line);padding:6px 12px;color:var(--muted);margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+td.btns{white-space:nowrap}td.btns button{margin:0 0 6px 0;display:block}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+a{color:var(--link)}
+[hidden]{display:none!important}
+@media(max-width:600px){h1{font-size:26px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted)}td.btns button{display:inline-block;margin-right:6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cleave launch posts</h1>
+<p class="sub">Every number in these posts comes from a real run in the repository (results/ and results/v0.2/).</p>
+
+<label for="img">Image base URL</label>
+<input id="img" type="url" spellcheck="false" autocomplete="off">
+<p class="hint">Posts use {{IMG}} for image links and Copy swaps in this URL. Change the branch name to <code>main</code> after merging, or drag the images into the editor instead.</p>
+
+<nav id="tabs" aria-label="Platforms"></nav>
+<section id="panel" aria-live="polite"></section>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const TABS = [['dev','DEV Community'],['x','X thread'],['bluesky','Bluesky'],['linkedin','LinkedIn'],['hn','Hacker News'],['reddit','Reddit'],['images','Images and alt text']];
+const KEY = 'cleave-launch-img';
+const img = document.getElementById('img');
+let saved = null;
+try { saved = localStorage.getItem(KEY); } catch (e) {}
+img.value = saved || D.img;
+
+const base = () => img.value.trim().replace(/\/+$/, '');
+const fill = t => t.split('{{IMG}}').join(base());
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const blocks = [];   // {id, raw, limit}
+function block(title, raw, limit, meta) {
+  const id = 'b' + blocks.length;
+  blocks.push({id, raw, limit});
+  return `<div class="blk"><div class="head"><h3>${esc(title)}</h3>${meta ? `<span class="meta">${esc(meta)}</span>` : ''}` +
+    `<span class="count" id="${id}-n"></span><button type="button" data-copy="${id}">Copy</button></div>` +
+    `<pre id="${id}"></pre></div>`;
+}
+
+const views = {
+  dev: () => `<h2>DEV Community</h2><ol>
+    <li>Open dev.to, choose Create Post, and switch the editor to Markdown.</li>
+    <li>Either paste "Everything with front matter" as the whole post, or paste Title, Tags and Body into their own fields.</li>
+    <li>Check that the images load (set the image base URL above first), then Preview.</li>
+    <li>The front matter says <code>published: false</code>, so it saves as a draft. Publish when ready.</li></ol>` +
+    block('Title', D.dev.title, 0) + block('Tags (max 4, comma separated)', D.dev.tags, 0) +
+    block('Body (Markdown)', D.dev.body, 0) + block('Everything with front matter', D.dev.full, 0),
+  x: () => `<h2>X thread</h2>` + D.x.map((p, i) =>
+    block(`${i + 1}/${D.x.length}`, p.text, 280, p.attach === 'none' ? 'no image' : 'attach ' + p.attach)).join(''),
+  bluesky: () => `<h2>Bluesky</h2>` + block('Post', D.bluesky, 300),
+  linkedin: () => `<h2>LinkedIn</h2>` + block('Post', D.linkedin, 3000),
+  hn: () => `<h2>Hacker News</h2><p class="note">Submit with the title and URL, then post the first comment right away.</p>` +
+    block('Title', D.hn.title, 80) + block('URL', D.hn.url, 0) + block('First comment', D.hn.comment, 0),
+  reddit: () => `<h2>Reddit</h2><p class="note">Check the subreddit's rules on self-promotion before posting. Written for ${esc(D.reddit.sub)}.</p>` +
+    block('Title', D.reddit.title, 300) + block('Body (Markdown)', D.reddit.body, 0),
+  images: () => `<h2>Images and alt text</h2><table class="stack"><thead><tr><th>File</th><th>Alt text</th><th></th></tr></thead><tbody>` +
+    D.images.map((m, i) => `<tr><td><code>${esc(m.file)}</code></td><td>${esc(m.alt)}</td><td class="btns">` +
+      `<button type="button" data-alt="${i}">Copy alt</button><button type="button" data-url="${i}">Copy URL</button></td></tr>`).join('') +
+    `</tbody></table>`,
+};
+
+function refresh() {
+  for (const b of blocks) {
+    const el = document.getElementById(b.id);
+    if (!el) continue;
+    const t = fill(b.raw);
+    el.textContent = t;
+    const n = document.getElementById(b.id + '-n');
+    const len = [...t].length;
+    n.textContent = b.limit ? `${len} / ${b.limit}` : `${len} characters`;
+    n.classList.toggle('over', !!b.limit && len > b.limit);
+  }
+}
+
+function show() {
+  let tab = location.hash.slice(1);
+  if (!views[tab]) tab = 'dev';
+  blocks.length = 0;
+  document.getElementById('tabs').innerHTML = TABS.map(([k, v]) =>
+    `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${v}</a>`).join('');
+  document.getElementById('panel').innerHTML = views[tab]();
+  refresh();
+}
+
+async function copy(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+  }
+  const label = btn.textContent;
+  btn.textContent = ok ? 'Copied' : 'Select and copy';
+  btn.classList.toggle('done', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1600);
+}
+
+document.getElementById('panel').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.copy) copy(fill(blocks.find(x => x.id === b.dataset.copy).raw), b);
+  else if (b.dataset.alt) copy(D.images[+b.dataset.alt].alt, b);
+  else if (b.dataset.url) copy(base() + '/' + D.images[+b.dataset.url].file, b);
+});
+img.addEventListener('input', () => { try { localStorage.setItem(KEY, img.value); } catch (e) {} refresh(); });
+window.addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

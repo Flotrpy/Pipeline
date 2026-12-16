@@ -1,0 +1,4190 @@
+{
+ "meta": {
+  "rows": 1000000,
+  "routes": 2000,
+  "reps": 3,
+  "python": "3.13.18",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "polars": "2.2.0",
+  "pyarrow": "26.0.1",
+  "hash_backend": "polars-2.2.0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 4,
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "variants": {
+   "v0.1": "{'cost_model': False, 'delta_probe': 0.0, 'probe_kwargs': {'merge': False}}",
+   "v0.2-nodp": "{'delta_probe': 0.0}",
+   "v0.2": "{}"
+  }
+ },
+ "first_run": {
+  "full_s": 4.903565113000013,
+  "v0.1": {
+   "seconds": 5.353944713000146,
+   "certificates": [
+    "row",
+    "key(route)",
+    "global"
+   ]
+  },
+  "v0.2-nodp": {
+   "seconds": 5.315061977999903,
+   "certificates": [
+    "row",
+    "key(route)",
+    "global"
+   ]
+  },
+  "v0.2": {
+   "seconds": 5.194595408000168,
+   "certificates": [
+    "row",
+    "key(route)",
+    "global"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 4.077153441000064,
+   "v0.1": {
+    "seconds": 0.6871676780001508,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.1828218470000138,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 90298,
+      "seconds": 0.10353796599997622,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006281061999970916,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5949466110000685,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.12543397700005698,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 90298,
+      "seconds": 0.10239066500002991,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005347655000150553,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 0.9520307539999067,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.2894713860000593,
+      "delta_probe_seconds": 0.1730794379998315,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 90298,
+      "seconds": 0.318224599000132,
+      "delta_probe_seconds": 0.19031253800017112,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005175137999913204,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 4.372363712999913,
+   "v0.1": {
+    "seconds": 0.6086942790000194,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.13805388200012203,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 96334,
+      "seconds": 0.09923416399988128,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00531682899986663,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6547591580001608,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.13999893999994129,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 96334,
+      "seconds": 0.11006898899995576,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0049605010001414485,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3736667840000791,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.5458784709999236,
+      "delta_probe_seconds": 0.4091934749999382,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 96334,
+      "seconds": 0.4606833000000279,
+      "delta_probe_seconds": 0.35911466699985795,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0053883799998857285,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 5.783417735000057,
+   "v0.1": {
+    "seconds": 0.8014270250000664,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.17252307200010364,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97804,
+      "seconds": 0.13628031400003238,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006096738999985973,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.653080288999945,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.14631209799995304,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97804,
+      "seconds": 0.10907467099991663,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005828972000017529,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.3430904650001594,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.513038908999988,
+      "delta_probe_seconds": 0.39290626100000736,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97804,
+      "seconds": 0.4579578160000892,
+      "delta_probe_seconds": 0.34472157599998354,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0054414199998973345,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 4.332226507000087,
+   "v0.1": {
+    "seconds": 0.7942072380001264,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.15004580899994835,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 764460,
+      "seconds": 0.21338629799993214,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006226857000001473,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7858919799998603,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1562726960000873,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 764460,
+      "seconds": 0.2092770350000137,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005154517999926611,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.5866450380001424,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.5927300060000107,
+      "delta_probe_seconds": 0.42521957500002827,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 764460,
+      "seconds": 0.5672261790000448,
+      "delta_probe_seconds": 0.35463333200004854,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005730442000185576,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 5.717227355999967,
+   "v0.1": {
+    "seconds": 0.9120066039999983,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1637524369998573,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 801284,
+      "seconds": 0.23491819000014402,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006846322000001237,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.9748785770000268,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.2035115430001042,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 801284,
+      "seconds": 0.2788301800001136,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006357089999937671,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.6883801369999674,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6291777280000588,
+      "delta_probe_seconds": 0.48080896199985546,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 801284,
+      "seconds": 0.6299828290000278,
+      "delta_probe_seconds": 0.39363612700003614,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061834329999328475,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 4.540886825999905,
+   "v0.1": {
+    "seconds": 0.7506265170000006,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.15305717100000038,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 787573,
+      "seconds": 0.22434497800009012,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008526621000100931,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.9074714109999604,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.17434267199996611,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 787573,
+      "seconds": 0.3037390190002043,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0069677659998887975,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7789558750000651,
+    "source_delta": 1332,
+    "exact": false,
+    "close": false,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6110364809999282,
+      "delta_probe_seconds": 0.41935751300002266,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 787573,
+      "seconds": 0.7075556449999567,
+      "delta_probe_seconds": 0.4427815120000105,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006959950000009485,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 5.6870801350000875,
+   "v0.1": {
+    "seconds": 1.023860261000209,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2222603230002278,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1981146,
+      "seconds": 0.396426756999972,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061785719999534194,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8360180699996818,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2808123119998527,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.1623630190001677,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004692373000125372,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.2536733360002472,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.7253260499996941,
+      "delta_probe_seconds": 0.4612070960001802,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.13186511599997175,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005018176000248786,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 4.343404314000054,
+   "v0.1": {
+    "seconds": 1.1387299469997743,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.26479436499994335,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1982724,
+      "seconds": 0.3904133000000911,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004800627999884455,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7152788230000624,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.20996166899976743,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.12736930400023994,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0043415929999355285,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.1875471029998153,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.6308587070002432,
+      "delta_probe_seconds": 0.4098314110001411,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.17780656600007205,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00582137999981569,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 4.16706541900021,
+   "v0.1": {
+    "seconds": 0.9814628970002559,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.21886825299998236,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1984670,
+      "seconds": 0.37814286999991964,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004543767000086518,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7445762719999038,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.21074594599986085,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997317,
+      "seconds": 0.14558260100011466,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004312827999910951,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.1941327590002402,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.6589635870000166,
+      "delta_probe_seconds": 0.40817778000018734,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997317,
+      "seconds": 0.15232293799999752,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006364815000324597,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 4.391286972999751,
+   "v0.1": {
+    "seconds": 1.5907213899999988,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.8794460300000537,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994618,
+      "seconds": 0.20252572200024588,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005509769000127562,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.6375458829998024,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.963703452000118,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997301,
+      "seconds": 0.17997247900029834,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0054334310002559505,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8129763269998875,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.2153095570001824,
+      "delta_probe_seconds": 0.4326527650000571,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997301,
+      "seconds": 0.18165369400003328,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006239533000098163,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 4.520215401000314,
+   "v0.1": {
+    "seconds": 1.3668999179999446,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.6967067059999863,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994604,
+      "seconds": 0.2072674310002185,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005482574000325258,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.2619870390003598,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.7372956999997768,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997303,
+      "seconds": 0.13043809400005557,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004800862999672972,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7544193339999765,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.1936153000001468,
+      "delta_probe_seconds": 0.4354415269999663,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997303,
+      "seconds": 0.1658222050000404,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004675042000144458,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "random",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 4.1361537130001125,
+   "v0.1": {
+    "seconds": 1.47492572200008,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.8055272739998145,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1994614,
+      "seconds": 0.23059010799988755,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005729185999825859,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.5456133280003996,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 0.9548811979998391,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.12938577600016288,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005045216999860713,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.943976068000211,
+    "source_delta": 133330,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 133330,
+      "seconds": 1.3853476179997415,
+      "delta_probe_seconds": 0.47790368100004343,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 997311,
+      "seconds": 0.14311455100005332,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005736553000133426,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 5.142149363000044,
+   "v0.1": {
+    "seconds": 0.7184674339996491,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.14871954999989612,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.0795986529997208,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006751467999947636,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7419906009999977,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.18234415300003093,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.10104885400005514,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004959287999554363,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.413526495000042,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.531458573999771,
+      "delta_probe_seconds": 0.39056889799985584,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.4572698539996054,
+      "delta_probe_seconds": 0.373233707000054,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005279974999666592,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 5.7533165449999615,
+   "v0.1": {
+    "seconds": 0.7148071809997418,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.17342856699997355,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.08642925999993167,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006191401000251062,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.5849449959996491,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.13794227600010345,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.08145861100001639,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0049630009998509195,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4301711870002691,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.5913010389999727,
+      "delta_probe_seconds": 0.4257018700000117,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.43276500499996473,
+      "delta_probe_seconds": 0.3512977969999156,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006438466999952652,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 5.774844846000178,
+   "v0.1": {
+    "seconds": 0.6232090660000722,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.14347532800002227,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.09335577499996361,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004886975999852439,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7171327320002092,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.17419457000005423,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.11126328000000285,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005447077000098943,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4887197569996715,
+    "source_delta": 132,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 132,
+      "seconds": 0.606300841999655,
+      "delta_probe_seconds": 0.464397751999968,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20044,
+      "seconds": 0.4725612449997243,
+      "delta_probe_seconds": 0.38056525499996496,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006031032999999297,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 5.780042550999951,
+   "v0.1": {
+    "seconds": 0.8043871039999431,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.1841263500000423,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20045,
+      "seconds": 0.08101303400007964,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006173206999847025,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7385754809997707,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.18392519999997603,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20045,
+      "seconds": 0.08771214099988356,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0050966289995812986,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.62588753,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.6589915429999564,
+      "delta_probe_seconds": 0.4788011229998119,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20045,
+      "seconds": 0.5384209539997755,
+      "delta_probe_seconds": 0.43702050999991116,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0049521430000822875,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 5.9347195549999014,
+   "v0.1": {
+    "seconds": 0.9550927519999277,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.2563454580003963,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20046,
+      "seconds": 0.11674897400007467,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004837927000153286,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7358797940000841,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.20612767900001927,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20046,
+      "seconds": 0.11830877800002781,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005367273000047135,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7161995649998971,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.7250373209999452,
+      "delta_probe_seconds": 0.5515941220000968,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20046,
+      "seconds": 0.5692398690002847,
+      "delta_probe_seconds": 0.45857968800009985,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005658674000187602,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 5.403812130000006,
+   "v0.1": {
+    "seconds": 0.8026350759996603,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.19091800499973033,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20047,
+      "seconds": 0.09139665799966679,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006805747000271367,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8762560240002131,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.22316513299983853,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20047,
+      "seconds": 0.10623706300020785,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004845970000133093,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.83440009800006,
+    "source_delta": 1332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1332,
+      "seconds": 0.7129934469999171,
+      "delta_probe_seconds": 0.4896222880001915,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20047,
+      "seconds": 0.6095389089996388,
+      "delta_probe_seconds": 0.5183616019999135,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0058794550000129675,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 4.539496576000147,
+   "v0.1": {
+    "seconds": 0.8411471839999649,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2880449940003018,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.08727017299997897,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007170325000060984,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7494653119997565,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2426698959998248,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.09097585500012428,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00450516199998674,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8996480219998375,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.8847032019998551,
+      "delta_probe_seconds": 0.5843938660000276,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.5248916919999829,
+      "delta_probe_seconds": 0.4278621100002056,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005877949000023364,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 6.257037904999834,
+   "v0.1": {
+    "seconds": 0.8930221539999366,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.24113425899986396,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.10644838400003209,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005231667999851197,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8180556709999109,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2301230579996627,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.07759046499995748,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004753032000280655,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7341048840003168,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.8029499940003006,
+      "delta_probe_seconds": 0.5348512220002704,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.49398877700014054,
+      "delta_probe_seconds": 0.4110395340003379,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006871520000004239,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 5.565048430000388,
+   "v0.1": {
+    "seconds": 0.8142569579999872,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.2561107470000934,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.09866908699996202,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006441409000217391,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.989001498000107,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.40755231899993305,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.10856237200005125,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006224717999884888,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8467285359997732,
+    "source_delta": 13332,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 13332,
+      "seconds": 0.7864550479998798,
+      "delta_probe_seconds": 0.4859342449999531,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20053,
+      "seconds": 0.5699473320000834,
+      "delta_probe_seconds": 0.45048540700008743,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007541118000062852,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 4.95750248899958,
+   "v0.1": {
+    "seconds": 0.8623708639997858,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.3302343169998494,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.09514782399992328,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007980006999787292,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.74821615799965,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.26860512600023867,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.08320442799958983,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005620295999960945,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.7359556350002094,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.7743917089997012,
+      "delta_probe_seconds": 0.46700582999983453,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.5177023989999725,
+      "delta_probe_seconds": 0.42567100499991284,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008829019000131666,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 4.587261143999967,
+   "v0.1": {
+    "seconds": 0.8379614010000296,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.30350251600020783,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.0982533669998702,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006127105999894411,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7905787390000114,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.26923489199998585,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.08089909699992859,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004901591999896482,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.737973910999699,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.8029170170002544,
+      "delta_probe_seconds": 0.49793478900028276,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20048,
+      "seconds": 0.5215421339999011,
+      "delta_probe_seconds": 0.42665988399994603,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00805854400005046,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "localized",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 4.92093474100011,
+   "v0.1": {
+    "seconds": 0.8060230389996832,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.2812768190001407,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.10014553000019077,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0056983389999913925,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.9573357479998776,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.3722807720000674,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.10548031900043497,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005115538000154629,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.770457155999793,
+    "source_delta": 20088,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 20088,
+      "seconds": 0.7909994629999346,
+      "delta_probe_seconds": 0.47864183899991986,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 20050,
+      "seconds": 0.5270844829997259,
+      "delta_probe_seconds": 0.42406942400020853,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005830411999795615,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 0,
+   "full_s": 4.904598575000364,
+   "v0.1": {
+    "seconds": 0.6692107129997567,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.02369499199994607,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98984,
+      "seconds": 0.14406433400017704,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007792697999775555,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.691270390000227,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.02442920099974799,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98984,
+      "seconds": 0.14740440000014132,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.0061079590000190365,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.4911555799999405,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.481836344000385,
+      "delta_probe_seconds": 0.4578064689999337,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98984,
+      "seconds": 0.5287619679997988,
+      "delta_probe_seconds": 0.38953432600010274,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004756868000185932,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 1,
+   "full_s": 6.1463653779997,
+   "v0.1": {
+    "seconds": 0.6368859670001257,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.02385704199969041,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97738,
+      "seconds": 0.13351998500002082,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006721424000261322,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7304571320000832,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.04691341799980364,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97738,
+      "seconds": 0.19257406099995933,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005348473000140075,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.5322798189999958,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.4822787379998772,
+      "delta_probe_seconds": 0.4575390199997855,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 97738,
+      "seconds": 0.5065941909997491,
+      "delta_probe_seconds": 0.383337069999925,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005925110999669414,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.0001,
+   "rep": 2,
+   "full_s": 4.780892856000264,
+   "v0.1": {
+    "seconds": 0.7275737200002368,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.02275922700027877,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98039,
+      "seconds": 0.151718652999989,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006944181000108074,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6114427379998233,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.025168799000311992,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98039,
+      "seconds": 0.12319679599977462,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007133488999897963,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.546950607999861,
+    "source_delta": 100,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 100,
+      "seconds": 0.5476556020003045,
+      "delta_probe_seconds": 0.524755307000305,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 98039,
+      "seconds": 0.5294538879998072,
+      "delta_probe_seconds": 0.37137712300000203,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004984483000043838,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 0,
+   "full_s": 4.865382191000208,
+   "v0.1": {
+    "seconds": 0.7756593180001801,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.03646723599968027,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 793273,
+      "seconds": 0.2659318510000048,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005140723999829788,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7950575360000585,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.034404106000238244,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 793273,
+      "seconds": 0.26701905699974304,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005017705999762256,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8820313010000973,
+    "source_delta": 1000,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1000,
+      "seconds": 0.5637883479998891,
+      "delta_probe_seconds": 0.5310922109997591,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 793273,
+      "seconds": 0.8270068430001629,
+      "delta_probe_seconds": 0.5754168640000898,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007079887000145391,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 1,
+   "full_s": 4.834222701000272,
+   "v0.1": {
+    "seconds": 0.7909350139998423,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.026886679999734042,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 781808,
+      "seconds": 0.26138710800023546,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00656310400017901,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7814362119997895,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.03063257599978897,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 781808,
+      "seconds": 0.2743043310001667,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005376849000185757,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.8989202880002267,
+    "source_delta": 1001,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1001,
+      "seconds": 0.5579560000001038,
+      "delta_probe_seconds": 0.5238835879999897,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 781808,
+      "seconds": 0.7522962919997553,
+      "delta_probe_seconds": 0.45054985899969324,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005848710000009305,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.001,
+   "rep": 2,
+   "full_s": 4.4423127459999705,
+   "v0.1": {
+    "seconds": 0.7004506179996497,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.02805374199988364,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 785890,
+      "seconds": 0.23464311499992618,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006330185000024358,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7249291050002284,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.02679056800025137,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 785890,
+      "seconds": 0.2595457880001959,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006187937000049715,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.528141250000317,
+    "source_delta": 1002,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 1002,
+      "seconds": 0.4841758889997436,
+      "delta_probe_seconds": 0.4549687419998918,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 785890,
+      "seconds": 0.6072555259997898,
+      "delta_probe_seconds": 0.3741110169999047,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005618812999728107,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 0,
+   "full_s": 4.689296446999833,
+   "v0.1": {
+    "seconds": 0.9991102469998623,
+    "source_delta": 10033,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.07616809599994667,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 1998324,
+      "seconds": 0.45387073400024747,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007244749000165029,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.6494712570001866,
+    "source_delta": 10033,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.07005184300032852,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1010609,
+      "seconds": 0.1420278049999979,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006609310999920126,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.1992564799998036,
+    "source_delta": 10033,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10033,
+      "seconds": 0.5462425460000304,
+      "delta_probe_seconds": 0.48311626399981833,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1010609,
+      "seconds": 0.19678656399992178,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005152432000159024,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 1,
+   "full_s": 4.920700389000103,
+   "v0.1": {
+    "seconds": 1.0922453909997785,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.10268829400001778,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2019299,
+      "seconds": 0.4983522039997297,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005470447999869066,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.8174851290000333,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.09423433100027978,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1020716,
+      "seconds": 0.20944361399961053,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006551893000050768,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.2082831600000645,
+    "source_delta": 10133,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10133,
+      "seconds": 0.577032106000388,
+      "delta_probe_seconds": 0.5052681219999613,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1020716,
+      "seconds": 0.16803202899973257,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005500881999978446,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.01,
+   "rep": 2,
+   "full_s": 5.161593753000034,
+   "v0.1": {
+    "seconds": 1.1313291579999714,
+    "source_delta": 10235,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.09092121399999087,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2034533,
+      "seconds": 0.5046177409999473,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004996582999865495,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 0.7614789079998445,
+    "source_delta": 10235,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.06896225199989203,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1030925,
+      "seconds": 0.15761812799973995,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006015681999997469,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.248033679999935,
+    "source_delta": 10235,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 10235,
+      "seconds": 0.6129106159996809,
+      "delta_probe_seconds": 0.5228725849997318,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1030925,
+      "seconds": 0.150773959000162,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005239718000211724,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 0,
+   "full_s": 5.369825683999807,
+   "v0.1": {
+    "seconds": 1.2448286840003675,
+    "source_delta": 103370,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.4674829700002192,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2164932,
+      "seconds": 0.25778620399978536,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006475503999809007,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.2609445460002462,
+    "source_delta": 103370,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.5521830330003468,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1134007,
+      "seconds": 0.1636928880002415,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.007838700999855064,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.6459555599999476,
+    "source_delta": 103370,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 103370,
+      "seconds": 0.9780005549996531,
+      "delta_probe_seconds": 0.4958643140003005,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1134007,
+      "seconds": 0.19361209699991377,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005383979000271211,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 1,
+   "full_s": 5.887994549999803,
+   "v0.1": {
+    "seconds": 1.4217285280001306,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 0.5814630509999006,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2381415,
+      "seconds": 0.26541192900003807,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.00477753399991343,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.3336465840002347,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 0.5331598870002381,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1247408,
+      "seconds": 0.17863503399985348,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.004840681000132463,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 1.9884172339998258,
+    "source_delta": 113707,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 113707,
+      "seconds": 1.1639900620002663,
+      "delta_probe_seconds": 0.6095852779999404,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1247408,
+      "seconds": 0.1993816889998925,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.005803128000025026,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  },
+  {
+   "pipeline": "per-row",
+   "spread": "append",
+   "frac": 0.1,
+   "rep": 2,
+   "full_s": 6.255799821999972,
+   "v0.1": {
+    "seconds": 1.5236509380001735,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 0.5703460119998454,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "key",
+      "recomputed": 2619560,
+      "seconds": 0.28530918200021915,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.006803763000334584,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2-nodp": {
+    "seconds": 1.3761797189999925,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 0.5670987199996489,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1372152,
+      "seconds": 0.2059414469999865,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008112194000204909,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   },
+   "v0.2": {
+    "seconds": 2.1549996050002846,
+    "source_delta": 125078,
+    "exact": true,
+    "close": true,
+    "stagewise": true,
+    "stages": [
+     {
+      "name": "clean",
+      "cert": "row",
+      "mode": "row",
+      "recomputed": 125078,
+      "seconds": 1.3289575590001732,
+      "delta_probe_seconds": 0.7047556880002048,
+      "delta_probe_ok": true
+     },
+     {
+      "name": "route_stats",
+      "cert": "key(route)",
+      "mode": "full(cost)",
+      "recomputed": 1372152,
+      "seconds": 0.1958611690001817,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     },
+     {
+      "name": "cost_share",
+      "cert": "global",
+      "mode": "global",
+      "recomputed": 2000,
+      "seconds": 0.008019549999971787,
+      "delta_probe_seconds": 0.0,
+      "delta_probe_ok": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "vectorized": {
+  "full_s": 2.803168626000115,
+  "cleave_first_run_s": 4.598126670000056,
+  "certificates": [
+   "row",
+   "key(route)",
+   "global"
+  ]
+ },
+ "per-row": {
+  "full_s": 5.227722759000244,
+  "cleave_first_run_s": 7.455718969999907,
+  "certificates": [
+   "row",
+   "key(route)",
+   "global"
+  ]
+ }
+}

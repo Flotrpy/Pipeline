@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 POSTS = HERE / "posts"
 ROOT = HERE.parents[1]
-DEFAULT_IMG = "https://raw.githubusercontent.com/Flotrpy/Pipeline/claude/ecstatic-fermat-so67e0/figures"
+DEFAULT_IMG = "https://raw.githubusercontent.com/Flotrpy/Pipeline/main/figures"
 
 
 def sections(text: str) -> list[tuple[str, str]]:

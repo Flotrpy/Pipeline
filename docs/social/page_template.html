@@ -51,7 +51,7 @@ a{color:var(--link)}
 
 <label for="img">Image base URL</label>
 <input id="img" type="url" spellcheck="false" autocomplete="off">
-<p class="hint">Posts use {{IMG}} for image links and Copy swaps in this URL. Change the branch name to <code>main</code> after merging, or drag the images into the editor instead.</p>
+<p class="hint">Posts use {{IMG}} for image links and Copy swaps in this URL. Images load from the <code>main</code> branch, so the repository must be public for them to show; otherwise drag the files from <code>figures/</code> into the editor instead.</p>
 
 <nav id="tabs" aria-label="Platforms"></nav>
 <section id="panel" aria-live="polite"></section>
@@ -62,7 +62,7 @@ a{color:var(--link)}
 {
 const D = JSON.parse(document.getElementById('data').textContent);
 const TABS = [['dev','DEV Community'],['x','X thread'],['bluesky','Bluesky'],['linkedin','LinkedIn'],['hn','Hacker News'],['reddit','Reddit'],['images','Images and alt text']];
-const KEY = 'cleave-launch-img';
+const KEY = 'cleave-launch-img-main';   // new key: older saved values pointed at a merged branch
 const img = document.getElementById('img');
 let saved = null;
 try { saved = localStorage.getItem(KEY); } catch (e) {}

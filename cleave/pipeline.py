@@ -1,11 +1,13 @@
 """Delta-propagating pipeline driven by probe certificates."""
 from __future__ import annotations
 
+import json
 import pickle
 import time
 import warnings
+from datetime import datetime
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -14,6 +16,7 @@ import pandas as pd
 
 from .bag import HASH_BACKEND, Table, apply, bag_equal, diff, row_hashes
 from .probe import GLOBAL, KEY, MERGE, ROW, Certificate, fingerprint, merge_frames, probe
+from .source import ChunkIndex, scan_csv
 
 
 @dataclass
@@ -47,9 +50,22 @@ class RunReport:
     source_delta: int
     seconds: float
     stages: list = field(default_factory=list)
+    source_mode: str = ""        # full | hash | chunks | changes
+    source_seconds: float = 0.0  # time spent finding the change in the source
+    chunks_total: int = 0
+    chunks_parsed: int = 0
+    note: str = ""
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+        return d
 
     def summary(self) -> str:
-        lines = [f"run {self.run}: source delta {self.source_delta} rows, {self.seconds:.3f}s"]
+        src = f" via {self.source_mode} {self.source_seconds:.3f}s" if self.source_mode else ""
+        chunks = f", parsed {self.chunks_parsed}/{self.chunks_total} chunks" if self.chunks_total else ""
+        lines = [f"run {self.run}: source delta {self.source_delta} rows{src}{chunks}, {self.seconds:.3f}s"
+                 + (f" ({self.note})" if self.note else "")]
         for s in self.stages:
             audit = "" if not s.audited else f" audit={'ok' if s.audit_ok else 'MISMATCH'}"
             dp = "" if s.delta_probe_ok is None else f" dprobe={'ok' if s.delta_probe_ok else 'VIOLATION'}"
@@ -142,47 +158,69 @@ class Pipeline:
                  float rounding re-bases the stored output instead.
     cost_model:  before refreshing a stage incrementally, compare the learned
                  cost of the incremental work with a full recompute.
-    delta_probe: probability, per incremental stage refresh, of re-testing the
-                 stage's identity on the rows that just arrived plus stored rows
-                 that share a value with them (True = every refresh).
+    delta_probe: re-test a stage's identity on rows that just arrived plus
+                 stored rows that share a value with them. A probability per
+                 incremental stage refresh, or "adaptive" (v0.3): start at 1,
+                 halve after each clean probe down to `delta_probe_floor`, and
+                 force a probe whenever arriving rows carry a value never seen
+                 in a low-cardinality column of the stage's input.
+    log_path:    if set, every run appends one JSON line (RunReport.to_dict()).
     """
 
     def __init__(self, stages: list[Stage], *, audit_rate: float = 0.0, seed: int = 0,
                  probe_kwargs: Optional[dict] = None, cost_model: bool = True,
-                 delta_probe: float | bool = 1.0, delta_probe_rows: int = 64):
+                 delta_probe: float | bool | str = "adaptive", delta_probe_rows: int = 64,
+                 delta_probe_floor: float = 0.1, log_path: Optional[str | Path] = None):
         self.stages = stages
         self.audit_rate = audit_rate
         self.rng = np.random.default_rng(seed)
         self.probe_kwargs = probe_kwargs or {}
         self.use_cost_model = cost_model
-        self.delta_probe_rate = float(delta_probe)
+        self.adaptive = delta_probe == "adaptive"
+        self.delta_probe_rate = 1.0 if self.adaptive else float(delta_probe)
         self.delta_probe_rows = delta_probe_rows
+        self.delta_probe_floor = delta_probe_floor
+        self.log_path = Path(log_path) if log_path else None
         self.certs: list[Optional[Certificate]] = [None] * len(stages)
         self.outs: list[Optional[Table]] = [None] * len(stages)
         self.costs = [CostModel() for _ in stages]
+        self.dp_rates = [1.0] * len(stages)
+        self.seen: list[dict] = [{} for _ in stages]     # stage -> column -> set of str values
         self.src: Optional[Table] = None
+        self.chunks: Optional[ChunkIndex] = None
         self.runs = 0
 
     # ---------------------------------------------------------------- state
     def save(self, path: str | Path) -> None:
-        state = {"certs": self.certs, "outs": self.outs, "src": self.src, "runs": self.runs,
-                 "costs": [list(c.obs) for c in self.costs], "hash_backend": HASH_BACKEND,
-                 "stages": [st.name for st in self.stages]}
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump(state, fh, protocol=pickle.HIGHEST_PROTOCOL)
+        """Save to a directory (Parquet tables + meta.json). A path ending in .pkl
+        uses the old single-file pickle format."""
+        from . import state as _state
+        if str(path).endswith(".pkl"):
+            warnings.warn("pickle state is deprecated: unpickling runs code. Use a directory path.",
+                          DeprecationWarning, stacklevel=2)
+            st = {"certs": self.certs, "outs": self.outs, "src": self.src, "runs": self.runs,
+                  "costs": [list(c.obs) for c in self.costs], "hash_backend": HASH_BACKEND,
+                  "stages": [s.name for s in self.stages]}
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            with open(path, "wb") as fh:
+                pickle.dump(st, fh, protocol=pickle.HIGHEST_PROTOCOL)
+            return
+        _state.save_dir(self, Path(path))
 
-    def load(self, path: str | Path) -> bool:
+    def load(self, path: str | Path, allow_pickle: bool = False) -> bool:
+        """Load state saved by save(). Returns False (and keeps a fresh pipeline) if
+        nothing is there or the state belongs to a different list of stages."""
+        from . import state as _state
         p = Path(path)
         if not p.exists():
             return False
+        if p.is_dir():
+            return _state.load_dir(self, p, allow_pickle=allow_pickle)
         with open(p, "rb") as fh:
             state = pickle.load(fh)
         names = [st.name for st in self.stages]
         saved = state.get("stages")          # absent in state files from before 0.2.1
         if (saved is not None and saved != names) or len(state["certs"]) != len(self.stages):
-            # the pipeline's shape changed: cached outputs no longer line up with
-            # the stages, so ignore the state and start with a full run
             warnings.warn(f"state in {p} was saved for stages {state.get('stages')}, not {names}; "
                           "ignoring it and running in full", stacklevel=2)
             return False
@@ -207,6 +245,7 @@ class Pipeline:
 
     def _certify(self, i: int, inp: pd.DataFrame, extra: Optional[pd.DataFrame] = None) -> Certificate:
         st = self.stages[i]
+        self.dp_rates[i] = 1.0
         if st.kind is not None:
             return Certificate(st.kind, key=st.key, fingerprint=fingerprint(st.fn),
                                combiners=st.combiners, notes=["declared"])
@@ -217,16 +256,97 @@ class Pipeline:
         out_ins, out_del = diff(old_out, full)
         return full, out_ins, out_del
 
+    def _remember_values(self, i: int, df: pd.DataFrame, limit: int = 1000) -> None:
+        """Track the values of low-cardinality columns (for novelty-triggered probes)."""
+        seen = {}
+        for c in df.columns:
+            try:
+                if df[c].nunique(dropna=False) > limit:     # cheap check before stringifying
+                    continue
+                seen[c] = set(df[c].drop_duplicates().astype(str))
+            except TypeError:
+                continue
+        self.seen[i] = seen
+
+    def _novel(self, i: int, ins: Table, limit: int = 1000) -> bool:
+        """Do inserted rows carry a value never seen in a tracked column? Updates the sets."""
+        novel = False
+        for c, vals in list(self.seen[i].items()):
+            if c not in ins.df.columns:
+                continue
+            new = set(ins.df[c].astype(str).unique()) - vals
+            if new:
+                novel = True
+                vals |= new
+                if len(vals) > limit:
+                    del self.seen[i][c]
+        return novel
+
     # ---------------------------------------------------------------- run
+    def _schema(self, df: pd.DataFrame) -> dict:
+        return {str(c): str(t) for c, t in df.dtypes.items()}
+
     def run(self, source: pd.DataFrame) -> RunReport:
+        """Refresh from a full export held in memory (changes found by row hashing)."""
         t0 = time.perf_counter()
         src_new = Table.of(source)
-        first = self.src is None
-        if not first:
-            ins, dele = diff(self.src, src_new)
-        else:
+        first = self.src is None or self._schema(self.src.df) != self._schema(src_new.df)
+        note = "" if self.src is None or not first else "source schema changed: full run"
+        ins, dele = (None, None) if first else diff(self.src, src_new)
+        self.chunks = None
+        return self._propagate(src_new, ins, dele, first, t0, "hash" if not first else "full",
+                               time.perf_counter() - t0, note)
+
+    def run_changes(self, inserted: pd.DataFrame, deleted: pd.DataFrame) -> RunReport:
+        """Refresh from known changes (a CDC feed): no change detection at all.
+        `deleted` rows must exist in the stored source; an update is a delete plus an insert."""
+        if self.src is None:
+            raise ValueError("run_changes needs a first full run(); there is no stored source")
+        t0 = time.perf_counter()
+        ins_t = Table.of(inserted if len(inserted) else self.src.df.iloc[0:0])
+        del_t = Table.of(deleted if len(deleted) else self.src.df.iloc[0:0])
+        for t in (ins_t, del_t):
+            if len(t) and self._schema(t.df) != self._schema(self.src.df):
+                raise ValueError("changed rows must have the source's columns and dtypes")
+        src_new, missing = apply(self.src, ins_t, del_t)
+        if missing:
+            raise ValueError(f"{missing} deleted rows are not in the stored source")
+        ins, dele = diff(del_t, ins_t)      # net change: a row inserted and deleted cancels
+        self.chunks = None
+        return self._propagate(src_new, ins, dele, False, t0, "changes", time.perf_counter() - t0, "")
+
+    def run_file(self, path: str | Path, avg_lines: int = 64) -> RunReport:
+        """Refresh from a CSV export on disk. Unchanged content-defined chunks of
+        the file are never parsed or hashed (v0.3). Falls back to a full read for
+        layouts chunking does not support (quoted newlines, CRLF, blank lines)."""
+        t0 = time.perf_counter()
+        try:
+            res = scan_csv(path, self.src if self.chunks else None, self.chunks, avg_lines)
+        except ValueError as e:
+            rep = self.run(pd.read_csv(path))
+            rep.note = f"chunking unsupported ({e}); read in full"
+            return rep
+        src_new = res.source
+        first = self.src is None or self._schema(self.src.df) != self._schema(src_new.df)
+        if res.mode in ("chunks", "chunks-full"):
+            ins, dele, mode = res.ins, res.dele, res.mode
+        elif first:
             ins = dele = None
-        report = RunReport(self.runs, -1 if first else len(ins) + len(dele), 0.0)
+            mode = "full"
+        else:                                   # state from run(): diff once, chunk from now on
+            ins, dele = diff(self.src, src_new)
+            mode = "hash"
+        self.chunks = res.index
+        rep = self._propagate(src_new, ins, dele, first, t0, mode, time.perf_counter() - t0,
+                              "source schema changed: full run" if first and self.src is not None else "")
+        rep.chunks_total, rep.chunks_parsed = res.chunks_total, res.chunks_parsed
+        return rep
+
+    def _propagate(self, src_new, ins, dele, first, t0, source_mode, source_seconds, note) -> RunReport:
+        if first:
+            self.certs = [None] * len(self.stages)
+        report = RunReport(self.runs, -1 if first else len(ins) + len(dele), 0.0,
+                           source_mode=source_mode, source_seconds=source_seconds, note=note)
 
         inp_old, inp_new = self.src, src_new
         for i, st in enumerate(self.stages):
@@ -237,7 +357,8 @@ class Pipeline:
                 out = Table.of(self._call(i, inp_new.df))
                 if stale:
                     cert = self.certs[i] = self._certify(i, inp_new.df)
-                old_out = self.outs[i]
+                    self._remember_values(i, inp_new.df)
+                old_out = None if first else self.outs[i]
                 if old_out is not None:
                     ins, dele = diff(old_out, out)
                 self.outs[i] = out
@@ -258,23 +379,29 @@ class Pipeline:
 
             new_out, out_ins, out_del = self._incremental(i, cert, inp_old, inp_new, ins, dele, old_out, rep)
 
-            if (self.delta_probe_rate > 0 and rep.mode in (ROW, KEY, MERGE) and len(ins)
-                    and self.rng.random() < self.delta_probe_rate):
-                tp = time.perf_counter()
-                ok, witness = self._delta_probe(i, cert, inp_old, inp_new, ins)
-                rep.delta_probe_seconds = time.perf_counter() - tp
-                rep.delta_probe_ok = ok
-                if not ok:
-                    old_desc = cert.describe()
-                    new_cert = self._certify(i, inp_new.df, extra=witness)
-                    if new_cert.describe() == old_desc:      # the re-probe missed it: be safe
-                        new_cert.kind, new_cert.key, new_cert.combiners = GLOBAL, None, None
-                    new_cert.notes.append(f"re-probed after delta-probe violation of {old_desc} "
-                                          f"at run {self.runs}")
-                    cert = self.certs[i] = new_cert
-                    rep.mode, rep.certificate = "reprobed", f"{old_desc} -> {cert.describe()}"
-                    new_out, out_ins, out_del = self._full(i, inp_new, old_out)
-                    rep.rows_recomputed = len(inp_new)
+            if rep.mode in (ROW, KEY, MERGE) and len(ins):
+                novel = self.adaptive and self._novel(i, ins)
+                rate = self.dp_rates[i] if self.adaptive else self.delta_probe_rate
+                if novel or (rate > 0 and self.rng.random() < rate):
+                    tp = time.perf_counter()
+                    ok, witness = self._delta_probe(i, cert, inp_old, inp_new, ins)
+                    rep.delta_probe_seconds = time.perf_counter() - tp
+                    rep.delta_probe_ok = ok
+                    if novel:
+                        rep.note = (rep.note + " probe forced by new values").strip()
+                    if ok and self.adaptive:
+                        self.dp_rates[i] = max(self.delta_probe_floor, self.dp_rates[i] / 2)
+                    if not ok:
+                        old_desc = cert.describe()
+                        new_cert = self._certify(i, inp_new.df, extra=witness)
+                        if new_cert.describe() == old_desc:      # the re-probe missed it: be safe
+                            new_cert.kind, new_cert.key, new_cert.combiners = GLOBAL, None, None
+                        new_cert.notes.append(f"re-probed after delta-probe violation of {old_desc} "
+                                              f"at run {self.runs}")
+                        cert = self.certs[i] = new_cert
+                        rep.mode, rep.certificate = "reprobed", f"{old_desc} -> {cert.describe()}"
+                        new_out, out_ins, out_del = self._full(i, inp_new, old_out)
+                        rep.rows_recomputed = len(inp_new)
 
             if self.audit_rate > 0 and self.rng.random() < self.audit_rate and cert.kind != GLOBAL:
                 rep.audited = True
@@ -299,6 +426,10 @@ class Pipeline:
         self.src = src_new
         self.runs += 1
         report.seconds = time.perf_counter() - t0
+        if self.log_path is not None:
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.log_path, "a") as fh:
+                fh.write(json.dumps(report.to_dict()) + "\n")
         return report
 
     def _cheaper_full(self, i: int, calls: int, rows_inc: int, rows_full: int) -> bool:

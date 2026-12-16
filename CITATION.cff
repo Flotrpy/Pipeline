@@ -3,7 +3,7 @@ message: "If you use Cleave or split probing, please cite it as below."
 title: "Cleave: incremental ETL for black-box transforms, driven by split probing"
 authors:
   - alias: florpty
-version: 0.2.1
+version: 0.3.0
 date-released: 2026-12-15
 license: Apache-2.0
 repository-code: "https://github.com/Flotrpy/Pipeline"

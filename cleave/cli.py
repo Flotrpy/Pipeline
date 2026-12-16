@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -54,13 +55,39 @@ def cmd_probe(a) -> int:
 
 
 def cmd_run(a) -> int:
-    p = Pipeline(_load_stages(a.pipeline), audit_rate=a.audit_rate, seed=a.seed)
-    p.load(a.state)
-    rep = p.run(_read(a.input))
-    p.save(a.state)
+    state = Path(a.state)
+    p = Pipeline(_load_stages(a.pipeline), audit_rate=a.audit_rate, seed=a.seed,
+                 log_path=None if a.no_log else state / "runs.jsonl")
+    p.load(state)
+    if a.inserted or a.deleted:                 # known changes (CDC): no change detection
+        cols = p.src.df.columns if p.src is not None else None
+        empty = pd.DataFrame(columns=cols) if cols is not None else pd.DataFrame()
+        rep = p.run_changes(_read(a.inserted) if a.inserted else empty,
+                            _read(a.deleted) if a.deleted else empty)
+    elif not a.input:
+        raise SystemExit("give --input, or --inserted/--deleted")
+    elif Path(a.input).suffix == ".csv":
+        rep = p.run_file(a.input)               # unchanged chunks are never parsed
+    else:
+        rep = p.run(_read(a.input))
+    p.save(state)
     if a.output:
         _write(p.output, a.output)
     print(rep.summary())
+    return 0
+
+
+def cmd_log(a) -> int:
+    path = Path(a.state) / "runs.jsonl"
+    if not path.exists():
+        print(f"no run log at {path}")
+        return 1
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    print(f"{'run':>4}  {'at':<25} {'source':<8} {'delta':>8} {'seconds':>8}  stages")
+    for r in rows[-a.last:]:
+        modes = " ".join(f"{s['name']}:{s['mode']}" for s in r["stages"])
+        print(f"{r['run']:>4}  {r['at']:<25} {r['source_mode']:<8} {r['source_delta']:>8} "
+              f"{r['seconds']:>8.3f}  {modes}")
     return 0
 
 
@@ -74,12 +101,19 @@ def main(argv=None) -> int:
     pr.set_defaults(fn=cmd_probe)
     rn = sub.add_parser("run", help="run a pipeline, incrementally if state exists")
     rn.add_argument("--pipeline", required=True)
-    rn.add_argument("--input", required=True)
-    rn.add_argument("--state", default=".cleave/state.pkl")
+    rn.add_argument("--input", help="full export: .csv (chunked) or .parquet")
+    rn.add_argument("--inserted", help="known inserted rows (.csv/.parquet), instead of --input")
+    rn.add_argument("--deleted", help="known deleted rows (.csv/.parquet), instead of --input")
+    rn.add_argument("--state", default=".cleave/state", help="state directory")
+    rn.add_argument("--no-log", action="store_true", help="do not append to <state>/runs.jsonl")
     rn.add_argument("--output")
     rn.add_argument("--audit-rate", type=float, default=0.05)
     rn.add_argument("--seed", type=int, default=0)
     rn.set_defaults(fn=cmd_run)
+    lg = sub.add_parser("log", help="show recent runs from <state>/runs.jsonl")
+    lg.add_argument("--state", default=".cleave/state")
+    lg.add_argument("--last", type=int, default=20)
+    lg.set_defaults(fn=cmd_log)
     a = ap.parse_args(argv)
     return a.fn(a)
 

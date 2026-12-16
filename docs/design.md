@@ -1,6 +1,6 @@
 # Cleave design specification
 
-Version 0.2.0. This document is the reference for how Cleave behaves. The paper
+Version 0.3.0. This document is the reference for how Cleave behaves. The paper
 (`paper/cleave-paper.md`) explains why.
 
 ## 1. Terms
@@ -147,28 +147,80 @@ stored one and the certificate is kept ("re-based"). Otherwise the certificate i
 to `global` (with a note), the full result is kept, and `diff(old_output, full)` is sent
 downstream.
 
+## 6b. Getting the change (v0.3)
+
+| entry point | how the change is found | cost per refresh |
+|---|---|---|
+| `run(df)` | hash every row of the export, diff the hash counts against the stored source | O(rows) hashing plus diff |
+| `run_file(path.csv)` | content-defined chunks of the raw file; parse only chunks whose BLAKE2b digest is new | O(bytes) scan plus parsing changed chunks |
+| `run_changes(inserted, deleted)` | given by the caller (a CDC feed, an append log) | O(change) |
+
+**Chunked CSV scan.** The file's bytes are split into lines with a vectorized newline
+search. A line ends a chunk when a 64-bit fingerprint of its first and last 8 bytes (and
+its length) is 0 modulo `avg_lines` (default 64), or when the chunk reaches 8 × `avg_lines`
+lines. Each chunk gets a 128-bit BLAKE2b digest. New chunks are matched to old chunks by
+digest as a multiset, in order. Rows of unmatched old chunks are the deleted candidates.
+Unmatched new chunks are parsed with the dtypes recorded at the first full parse, and
+their rows are the inserted candidates. Rows present on both sides cancel (bag
+difference), so the result is exact whatever the chunk boundaries. If more than 35% of
+chunks changed, one `read_csv` of the whole file plus a hash diff is used instead
+(`chunks-full`). Requirements, checked on every scan (otherwise `run_file` reads in full):
+LF line endings, no quoted field containing a newline (every line has an even number of
+`"`), and one parsed row per line.
+
+**Known changes.** `run_changes` checks that the changed rows have the source's columns and
+dtypes and that every deleted row exists in the stored source; otherwise it raises.
+
+**Schema changes.** If the source's columns or dtypes differ from the stored source, every
+stage is recomputed and reprobed (`note: source schema changed`).
+
+**Adaptive delta probing (default).** Each stage starts with probe rate 1. A clean probe
+halves it, down to `delta_probe_floor` (0.1). A violation or a reprobe resets it to 1.
+Independently, a probe is forced when inserted rows carry a value never seen in a tracked
+column. Tracked columns are those with at most 1,000 distinct values at the stage's last
+probe. Values are compared as strings, and a column stops being tracked once it passes
+1,000 values.
+
+**Run log.** With `log_path`, every run appends one JSON line: the RunReport fields (source
+mode, seconds spent finding the change, chunks parsed, per-stage mode, rows recomputed,
+probe and audit outcomes) plus a local timestamp. `cleave log` prints them.
+
 ## 7. State
 
-`Pipeline.save(path)` pickles certificates, every stage output, the source snapshot, the
-run counter, the cost-model observations, `HASH_BACKEND` and the stage names. `load`
+`Pipeline.save(dir)` (v0.3) writes a directory: `meta.json` (format version, stage names,
+certificates, cost observations, probe rates, tracked values, CSV chunk index, table
+formats, `HASH_BACKEND`), `src.parquet` and `out_<i>.parquet`. Row hashes and chunk numbers
+are stored as extra columns. The directory is written to a temporary folder first and
+moved into place. A table Parquet cannot hold (non-string column names, mixed Python
+objects) is pickled with a warning, and loading it needs `allow_pickle=True`. A path ending
+in `.pkl` still uses the v0.2 single-file pickle (deprecated), which pickles certificates,
+every stage output, the source snapshot, the run counter, the cost-model observations,
+`HASH_BACKEND` and the stage names. `load`
 ignores (with a warning, returning `False`) state saved for a different list of stages, so
 adding or removing a stage leads to a full run instead of stale or misaligned outputs. Memory and disk use are about the size of the source
 plus every intermediate output.
 
-**Security:** loading a pickle runs code. Only load state files you created.
+**Security:** loading a Parquet state directory never unpickles anything. Loading a
+`.pkl` state file, or a directory with pickled tables (`allow_pickle=True`), runs code: only
+do that for state you created.
 
 ## 8. CLI
 
 ```
 cleave probe --pipeline FILE.py --input DATA.csv|.parquet [--seed N]
-cleave run   --pipeline FILE.py --input DATA --state .cleave/state.pkl [--output OUT] [--audit-rate 0.05]
+cleave run   --pipeline FILE.py --input DATA.csv|.parquet [--state .cleave/state] [--output OUT] [--audit-rate 0.05]
+cleave run   --pipeline FILE.py --inserted NEW.csv --deleted GONE.csv [--state .cleave/state]
+cleave log   [--state .cleave/state] [--last 20]
 ```
 
 `FILE.py` must define `STAGES = [Stage(...), ...]`. Parquet needs `pyarrow`.
 
-## 9. Not supported (v0.2)
+## 9. Not supported (v0.3)
 
 - stages with two changing inputs (joins between two changing tables);
-- streaming or partial reads of the source (the full export is read and hashed each run);
+- chunked reads of formats other than newline-delimited CSV (Parquet and in-memory frames
+  are hashed in full each run, unless changes are given with `run_changes`);
+- connectors, retries, scheduling and distributed execution: Cleave is a library a
+  scheduler calls, not an orchestrator;
 - out-of-core data;
 - preserving row order.

@@ -241,13 +241,68 @@ def fig_detection(theme):
     return headline
 
 
+def fig_v03_runtime(theme):
+    t = style(theme)
+    d = json.loads((ROOT / "results" / "v0.3" / "runtime_vectorized.json").read_text())
+    df = pd.DataFrame(d["rows"])
+    keys = {"full_s": "full recompute", "v0.2_s": "v0.2 (hash all rows)",
+            "v0.3_s": "v0.3 (chunked CSV)", "changes_s": "known changes"}
+    g = df.groupby(["spread", "frac"]).agg(**{f"{k}_{m}": (k, m) for k in keys for m in ("median", "min", "max")}).reset_index()
+    ap = g[g.spread == "append"].set_index("frac")
+    rd = g[g.spread == "random"].set_index("frac")
+    headline = (f"Reading only changed chunks made the cheap pipeline faster than a full recompute: "
+                f"{rd.loc[0.0001, 'v0.3_s_median']:.2f} s vs {rd.loc[0.0001, 'full_s_median']:.2f} s at 0.01% "
+                f"scattered changes, {ap.loc[0.001, 'v0.3_s_median']:.2f} s vs {ap.loc[0.001, 'full_s_median']:.2f} s "
+                f"for a 0.1% append")
+    sub = (f"Vectorized pipeline refreshed from a {d['first_run']['csv_mb']:.0f} MB CSV export "
+           f"({d['meta']['rows']:,} rows); every time includes getting the export into memory. "
+           f"Median of {d['meta']['reps']} refreshes, bars min to max.")
+    src = (f"Source: results/v0.3/runtime_vectorized.json. pandas {d['meta']['pandas']}, polars "
+           f"{d['meta']['polars']}, Python {d['meta']['python']}, {d['meta']['cpus']} vCPU.")
+    fig, axes = plt.subplots(1, 2, figsize=(8, 5.0), sharey=True)
+    top = header(fig, t, 5, headline, sub, src)
+    fig.subplots_adjust(left=0.085, right=0.8, top=top, bottom=0.62 / 5.0 + 0.06, wspace=0.5)
+    dark = theme != "light"
+    cols = {"full_s": (VERMILLION if not dark else DARK_VERM, "s"),
+            "v0.2_s": (GREY if not dark else "#a8a8a8", "D"),
+            "v0.3_s": (BLUE if not dark else DARK_BLUE, "o"),
+            "changes_s": (GREEN if not dark else DARK_GREEN, "^")}
+    ymax = max(g[f"{k}_max"].max() for k in keys) * 1.1
+    for ax, spread, title in zip(axes, ("random", "append"), ("Scattered updates, deletes, inserts", "Append only")):
+        dd = g[g.spread == spread].set_index("frac")
+        x = np.array(dd.index) * 100
+        ends = []
+        for k, (color, marker) in cols.items():
+            med, lo, hi = dd[f"{k}_median"], dd[f"{k}_min"], dd[f"{k}_max"]
+            ax.errorbar(x, med, yerr=[med - lo, hi - med], color=color, marker=marker, ms=4.5, lw=1.4,
+                        capsize=2, elinewidth=0.8)
+            ends.append([med.iloc[-1], keys[k], color])
+        ends.sort(key=lambda e: e[0])
+        for j in range(1, len(ends)):
+            ends[j][0] = max(ends[j][0], ends[j - 1][0] + ymax * 0.065)
+        for y, label, color in ends:
+            ax.annotate(label, (x[-1], y), xytext=(8, 0), textcoords="offset points", color=color,
+                        fontsize=8, va="center", weight="semibold", annotation_clip=False)
+        ax.set_xscale("log")
+        ax.set_xticks(x, [f"{v:g}%" for v in x])
+        ax.minorticks_off()
+        ax.set_ylim(0, ymax)
+        ax.set_title(title, loc="left", fontsize=10.5, color=t["fg"], weight="semibold")
+        ax.set_xlabel("Rows changed per refresh")
+    axes[0].set_ylabel("Seconds per refresh")
+    save(fig, "fig5-v03-runtime", theme)
+    return headline
+
+
 if __name__ == "__main__":
     for th in THEMES:
         h1 = fig_runtime(th)
         h2 = fig_probe(th)
         h3 = fig_v02_runtime(th)
         h4 = fig_detection(th)
+        h5 = fig_v03_runtime(th) if (ROOT / "results" / "v0.3" / "runtime_vectorized.json").exists() else ""
     print(h1)
     print(h2)
     print(h3)
     print(h4)
+    print(h5)

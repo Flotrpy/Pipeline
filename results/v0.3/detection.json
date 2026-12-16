@@ -1,0 +1,466 @@
+{
+ "meta": {
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "python": "3.13.18",
+  "refreshes": 12,
+  "new_rows": 200,
+  "corrections": 50,
+  "break_at": 4,
+  "delta_probe": "adaptive (floor 0.1, novelty trigger)"
+ },
+ "rows": [
+  {
+   "scenario": "corrections",
+   "audit": 0.0,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.6575068960003136,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 1.8644946150002397,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 1,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.6349646280000343,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 2,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.2819908750004743,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 3,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.5090777499999604,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 4,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.262695681000878,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 5,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.42176256200014,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 6,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.1268099210003584,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 7,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.438866440000311,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 8,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.0406832519997806,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "corrections",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 9,
+   "initial_certificate": "merge(shipment_id: max)",
+   "final_certificate": "key(shipment_id)",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 2.65816851600016,
+   "events": [
+    "run 4: delta probe -> key(shipment_id)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.0,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 1.929941588000247,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 1.7379573089999667,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 1,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.056101273999502,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 2,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 1.830435641999884,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 3,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.1042733209997095,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 4,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.103520109999863,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 5,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.0399337040003047,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 6,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 1.9900067119999676,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 7,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.166194335,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 8,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 1.9462530689997948,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "projection",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 9,
+   "initial_certificate": "row",
+   "final_certificate": "key(cost_per_kg, weight_kg)",
+   "wrong_refreshes": 0,
+   "first_detection": 1,
+   "seconds": 2.0705794610003068,
+   "events": [
+    "run 1: delta probe -> key(cost_per_kg, weight_kg)"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.0,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "row",
+   "final_certificate": "row",
+   "wrong_refreshes": 9,
+   "first_detection": null,
+   "seconds": 1.1683017710001877,
+   "events": []
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 0,
+   "initial_certificate": "row",
+   "final_certificate": "row",
+   "wrong_refreshes": 9,
+   "first_detection": null,
+   "seconds": 1.0913671740001973,
+   "events": []
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 1,
+   "initial_certificate": "row",
+   "final_certificate": "row",
+   "wrong_refreshes": 9,
+   "first_detection": null,
+   "seconds": 1.1468842579997727,
+   "events": []
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 2,
+   "initial_certificate": "row",
+   "final_certificate": "row",
+   "wrong_refreshes": 9,
+   "first_detection": null,
+   "seconds": 1.0375933360001,
+   "events": []
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 3,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 4,
+   "first_detection": 8,
+   "seconds": 1.8167620229996828,
+   "events": [
+    "run 8: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 4,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 6,
+   "first_detection": 10,
+   "seconds": 1.2930417590000616,
+   "events": [
+    "run 10: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 5,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 1.5854661550001765,
+   "events": [
+    "run 4: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 6,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 8,
+   "first_detection": 12,
+   "seconds": 0.9879722350003703,
+   "events": [
+    "run 12: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 7,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 4,
+   "first_detection": 8,
+   "seconds": 1.6833329840003444,
+   "events": [
+    "run 8: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 8,
+   "initial_certificate": "row",
+   "final_certificate": "global",
+   "wrong_refreshes": 0,
+   "first_detection": 4,
+   "seconds": 1.5534333540001626,
+   "events": [
+    "run 4: audit -> global"
+   ]
+  },
+  {
+   "scenario": "size switch",
+   "audit": 0.1,
+   "delta_probe": "adaptive",
+   "seed": 9,
+   "initial_certificate": "row",
+   "final_certificate": "row",
+   "wrong_refreshes": 9,
+   "first_detection": null,
+   "seconds": 1.3477484620000268,
+   "events": []
+  }
+ ]
+}

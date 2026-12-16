@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026-12-16)
+
+Work on the weak points named in an outside review; see paper §9 and results/v0.3/.
+
+- `Pipeline.run_file(path.csv)`: content-defined chunking of the raw CSV (BLAKE2b digests);
+  only new chunks are parsed and hashed, with an exact net bag difference. Falls back to a
+  full read for CRLF, quoted newlines or blank lines, and to one full parse when more than
+  35% of chunks changed.
+- `Pipeline.run_changes(inserted, deleted)`: propagate known changes (CDC) without any
+  change detection; validates columns, dtypes and that deleted rows exist.
+- Schema changes in the source trigger a full recompute and reprobe.
+- Adaptive delta probing is the default: rate halves after clean probes (floor 0.1),
+  resets on violations, and a probe is forced by values never seen in low-cardinality
+  columns.
+- State is a directory of Parquet tables + JSON manifest (no unpickling on load);
+  `.pkl` paths still work but are deprecated. `pyarrow` is now a dependency.
+- Structured run log (`log_path`, one JSON line per run) and `cleave log`.
+- CLI: `--input` CSV uses `run_file`; `--inserted/--deleted`; state defaults to `.cleave/state`.
+- The v0.2 runtime benchmark now pins `delta_probe=1.0` (the default changed).
+
 ## 0.2.1 (2026-12-16)
 
 Fixes from code review of the pull request; each has a regression test.

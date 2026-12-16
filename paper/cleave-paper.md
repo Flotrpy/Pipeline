@@ -1,7 +1,7 @@
 ---
 title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
 author: "florpty"
-date: "December 2026 · Version 0.2 · Preprint, not peer reviewed"
+date: "December 2026 · Version 0.3 · Preprint, not peer reviewed"
 abstract: |
   Incremental view maintenance can refresh a derived table much faster than recomputing
   it, but it needs an analysable query plan, a change log from the source, or
@@ -28,7 +28,12 @@ abstract: |
   functions. On an aggregation pipeline, merging cut an append-only 1% refresh from
   0.929 s to 0.539 s. Delta probing caught two of three planted wrong certificates on the
   first affected refresh, so no wrong output was kept, but it cost 0.35 to 0.48 s per stage
-  per refresh. Code, data generator and raw results are released under Apache-2.0.
+  per refresh. Version 0.3 (§9) reads CSV exports in content-defined chunks and parses only
+  the chunks that changed. With that, the cheap vectorized pipeline refreshed a 0.01%
+  scattered change in 1.315 s against 2.447 s for a full recompute, though it still loses
+  at 10% scattered changes. v0.3 also accepts known changes from a CDC feed, makes delta
+  probing adaptive, and stores state as Parquet. Code, data generator and raw results are
+  released under Apache-2.0.
 ---
 
 **Code, data and every result:** <https://github.com/Flotrpy/Pipeline> (project name: *Cleave*).
@@ -78,6 +83,9 @@ pipeline recomputes it. The contributions are:
 6. Four extensions adapted from related work, each measured against v0.1 on the same
    inputs: empirical merge operators, a learned cost model, delta probing, and deep code
    fingerprints (§8).
+7. Content-defined chunking of CSV exports, so that unchanged parts of the source are never
+   parsed or hashed, plus a known-change input, adaptive delta probing and Parquet state
+   (§9).
 
 I searched for prior work that infers incrementality of black-box ETL transforms by
 testing and did not find any (§7). That is not proof that none exists, and the claim
@@ -540,7 +548,108 @@ them removes the floor set by hashing the source (§6.4). Delta probing as built
 as much as hashing, so for now it is better run at a low rate or after code or data-shape
 changes than on every refresh. I have not measured lower rates.
 
-# 9. Limitations
+# 9. Version 0.3: working on the weak points
+
+An outside review of v0.2 summed up where Cleave loses to established tools. It is slower
+than a plain rerun when every step is already a cheap vectorized operation. If you have a
+change log or can declare incrementality, simpler tools win. Discovery has a cost. And it
+has none of the production features of mature systems. Version 0.3 goes after each point
+that a library can address. All numbers in this section come from `results/v0.3/`,
+summarized in `results/v0.3/summary.md`, and were measured in one session. As in §8,
+compare only within it.
+
+## 9.1 Not hashing what did not change
+
+§6.4 traced the loss on cheap pipelines to a fixed cost: with no change log, Cleave hashed
+every row of the export to find the difference. A full recompute also has to read the
+export, so the fair comparison is from the file on disk. v0.3 adds `run_file` for CSV
+exports. It splits the raw bytes into *content-defined chunks* of lines. A line closes a
+chunk when a fingerprint of its first and last 8 bytes is 0 modulo 64, so boundaries
+depend on content and an inserted line moves at most the chunks around it, as in rsync-
+style deduplication. Each chunk gets a BLAKE2b digest. Chunks whose digest was in the last
+export are neither parsed nor hashed. Rows of vanished chunks and of new chunks are reduced
+to a net bag difference, so the change is exact whatever the boundaries. When more than
+35% of chunks changed, one ordinary parse is cheaper, and Cleave does that instead.
+
+| vectorized pipeline, 1,000,000 rows, 106 MB CSV | full recompute | v0.2 (read + hash all) | v0.3 `run_file` | known changes |
+|---|---|---|---|---|
+| scattered 0.01% | 2.447 s | 2.988 s | 1.315 s | 0.754 s |
+| scattered 0.1% | 2.345 s | 2.885 s | 1.527 s | 0.826 s |
+| scattered 1% | 2.409 s | 2.587 s | 2.325 s | 0.820 s |
+| scattered 10% | 2.499 s | 2.830 s | 3.456 s | 0.966 s |
+| append 0.1% | 2.408 s | 3.130 s | 1.000 s | 0.217 s |
+| append 10% | 2.988 s | 3.147 s | 1.309 s | 0.252 s |
+
+![Figure 5. Vectorized pipeline refreshed from a CSV file: full recompute, v0.2, v0.3 chunked reading, and known changes.](../figures/fig5-v03-runtime.png)
+
+At a 0.01% scattered change, v0.3 parsed 68 of 15,723 chunks, and finding the change took
+0.727 s instead of a full `read_csv`. The vectorized pipeline, which lost in every v0.1 and
+v0.2 configuration, now beats a full recompute in 7 of its 8 configurations. It still
+loses at 10% scattered changes (3.456 s against 2.499 s): every chunk has changed by then,
+and Cleave pays the parse plus its own bookkeeping. Before the 35% threshold, the 1% case
+was also a loss (2.646 s against 2.356 s; `results/v0.3/pre-threshold/`). For the per-row
+pipeline, a 0.01% scattered refresh took 1.093 s against 4.929 s for a full recompute and
+2.821 s for v0.2. Chunking only helps when the export keeps most of its bytes in place. An
+export that is re-sorted every day changes every chunk and falls into the full-parse path.
+
+## 9.2 Using a change log when there is one
+
+If changes are already known (a CDC feed, an append-only log), detecting them is wasted
+work. `run_changes(inserted, deleted)` takes them directly. It checks that deleted rows
+exist in the stored source and that the columns and dtypes match. Then it propagates
+through the same certificates. On the vectorized pipeline it took 0.166 to 0.966 s
+(medians) across all 8 configurations, against 2.345 to 2.996 s for a full recompute. The
+CDC input itself was produced outside the timed region. With a change log, simpler
+incremental tools remain a good choice when the logic can be written by hand. This mode
+means Cleave no longer has to lose on change detection when the log exists.
+
+## 9.3 Probing less often, but at the right time
+
+Delta probing on every refresh cost 0.35 to 0.48 s per stage (§8.5). v0.3's default,
+`delta_probe="adaptive"`, starts by probing every refresh and halves the rate after each
+clean probe, down to 0.1. A violation or a reprobe resets it. A probe is also *forced* when
+arriving rows carry a value never seen in a low-cardinality column of the stage's input
+(at most 1,000 distinct values, tracked as strings). That signal is cheap, because it only
+looks at the inserted rows. On the three planted errors of §8.6:
+
+| scenario | every refresh (v0.2) | adaptive (v0.3) |
+|---|---|---|
+| corrections | 0 wrong, caught at refresh 4; 2.77 s | 0 wrong, caught at refresh 4 in 11/11 runs, where the new `version` value forces a probe; 2.66 s |
+| projection | 0 wrong, caught at refresh 1; 3.36 s | 0 wrong, caught at refresh 1 in 11/11; 1.93 s |
+| size switch | 9 wrong, never caught; 1.66 s | 9 wrong without audit; with audit 0.1, 5.8 wrong on average, caught in 6 of 10 seeds; 1.17 s |
+
+Seconds are the total for 12 refreshes, single seed without audit. The two columns come
+from different sessions on the same kind of machine. Adaptive probing kept the detections
+that delta probing achieved and cut its cost where nothing was wrong. It still cannot see
+a size-dependent bug.
+
+## 9.4 Production gaps a library can close
+
+- **State without pickle.** State is now a directory: Parquet tables plus a JSON manifest,
+  written to a temporary folder and moved into place. Loading it never unpickles anything.
+  At 1,000,000 rows it took 82.3 MB against 289.5 MB for the v0.2 pickle and loaded in
+  0.195 s against 0.145 s. Saving is slower: 0.881 s against 0.137 s. The pickle format
+  did not keep the CSV chunk index; the directory does.
+- **Schema changes.** If the source's columns or dtypes change, every stage is recomputed
+  and reprobed, instead of diffing incompatible rows.
+- **Observability.** Every run can append a JSON line with the source mode, time spent
+  finding the change, chunks parsed, and per-stage mode, rows recomputed and probe and
+  audit outcomes. `cleave log` prints the history.
+- **First run.** Probing and value tracking make the first run slower than a plain one:
+  4.598 s against 2.803 s for the vectorized pipeline, and 7.456 s against 5.228 s for the
+  per-row one (`results/v0.3/first_run.json`). The first value-tracking version
+  stringified every column and took 8.134 s; it now checks cardinality first.
+
+Not addressed: connectors, retries, scheduling, schema evolution beyond "recompute",
+distributed or out-of-core execution, and chunked reading of formats other than
+newline-delimited CSV. Cleave is a library that a scheduler calls, not an orchestrator, and
+mature systems remain the better choice when those features are needed.
+
+**Correctness in v0.3.** All 48 `run_file` refreshes were bag-identical to a full
+recompute, and all 48 `run_changes` refreshes matched it after rounding floats to 6
+decimals. The test suite has 31 tests.
+
+# 10. Limitations
 
 - **One machine, one synthetic dataset, one run per configuration.** Three refreshes per
   point, no confidence intervals. Results on real exports may differ.
@@ -554,18 +663,22 @@ changes than on every refresh. I have not measured lower rates.
   falls back to the key rule. Merged float sums drift in the last bits, so the audit re-bases
   them rather than demoting the stage. The menu was also written by me.
 - **Delta probing cost** grows with the stored table, because it searches every column of
-  every stored row; only "every refresh" was measured.
+  every stored row. Adaptive probing (§9.3) runs it less often but does not make one probe
+  cheaper.
+- **Chunked reading** works only for newline-delimited CSV whose bytes mostly stay in
+  place. It loses to a full recompute at 10% scattered changes, and a re-sorted export
+  gets no benefit.
 - **Single-input stages only.** Joins between two changing tables are not supported; a join
   with a static table is fine because the static table acts as part of $f$.
 - **Bag semantics.** Row order is not preserved, and order-dependent or float-tie-sensitive
   transforms can differ from a full run (§6.3).
-- **Memory.** The source snapshot and every stage output are kept in memory and pickled to
-  disk. Load state files only from sources you trust, since unpickling runs code.
+- **Memory.** The source snapshot and every stage output are kept in memory. Since v0.3
+  they are stored on disk as Parquet; only the deprecated `.pkl` format unpickles.
 - **Not compared against other systems.** I did not benchmark Enzyme, dbt, Materialize or
   Feldera. The baseline is the same pandas code run in full.
 - **No one else has reviewed this.** This is a preprint by one author.
 
-# 10. Conclusion
+# 11. Conclusion
 
 A pipeline can learn a useful amount about a transform it cannot read by running it on
 split inputs: whether it maps rows independently and, if not, which column it groups by.
@@ -577,7 +690,9 @@ over to opaque code once they are recast as tests. Merge operators can be found 
 them, costs can be learned from timings, and certificates can be re-checked on the rows
 that arrive. Future work: chunk-level change detection over raw files so that unchanged
 regions are never hashed, an index that makes delta probing independent of table size,
-two-input joins, and a larger merge menu.
+two-input joins, and a larger merge menu. Version 0.3 removed the largest fixed cost for
+file exports by not reading what did not change. What remains is the cost of the
+transforms on the change itself, which is what incremental maintenance was meant to pay.
 
 # References
 

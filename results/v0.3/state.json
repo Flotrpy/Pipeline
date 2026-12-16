@@ -1,0 +1,14 @@
+{
+ "pickle file (v0.2)": {
+  "save_s": 0.13741539200009356,
+  "load_s": 0.14466119600001548,
+  "mb": 289.47977,
+  "keeps_chunk_index": false
+ },
+ "parquet directory (v0.3)": {
+  "save_s": 0.8805583969999589,
+  "load_s": 0.19470210600002247,
+  "mb": 82.259292,
+  "keeps_chunk_index": true
+ }
+}

@@ -42,7 +42,7 @@ PIPES = {
 VARIANTS = {
     "v0.1": dict(cost_model=False, delta_probe=0.0, probe_kwargs={"merge": False}),
     "v0.2-nodp": dict(delta_probe=0.0),
-    "v0.2": dict(),
+    "v0.2": dict(delta_probe=1.0),     # explicit: the default became "adaptive" in v0.3
 }
 
 

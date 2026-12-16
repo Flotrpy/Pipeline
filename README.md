@@ -68,6 +68,21 @@ Code, data generator, raw results and the paper are all in this repository.
 
 ![Figure 1: refresh time vs change rate for both pipelines](figures/fig1-runtime.png)
 
+## Version 0.3: working on the weak points
+
+An outside review of v0.2 listed where Cleave loses to established tools. v0.3 goes after each point (paper §9, [results/v0.3/summary.md](results/v0.3/summary.md)):
+
+| weak point | v0.3 change | measured (1,000,000 rows, 106 MB CSV) |
+|---|---|---|
+| slower than a rerun on cheap vectorized pipelines | `run_file`: content-defined chunks of the CSV; unchanged chunks are never parsed or hashed | 0.01% scattered change: 1.315 s vs 2.447 s full recompute (v0.2: 2.988 s). Now faster in 7 of 8 configurations; still slower at 10% scattered changes (3.456 s vs 2.499 s) |
+| "if you have CDC, use something simpler" | `run_changes(inserted, deleted)`: no change detection | 0.166 to 0.966 s vs 2.345 to 2.996 s full recompute |
+| discovery overhead | adaptive delta probing: rate halves after clean probes, forced by never-seen values | same detections as probing every refresh; projection scenario 1.93 s vs 3.36 s over 12 refreshes |
+| production gaps | Parquet + JSON state (no unpickling), schema-change handling, JSON run log and `cleave log` | state 82.3 MB vs 289.5 MB; save slower (0.881 s vs 0.137 s) |
+
+All 48 `run_file` refreshes were exact. Connectors, retries, scheduling and distributed execution are still out of scope: Cleave is a library a scheduler calls.
+
+![Figure 5: refreshing the vectorized pipeline from a CSV file](figures/fig5-v03-runtime.png)
+
 ## Version 0.2: four extensions from related work
 
 Each one adapts a mechanism from a paper or tool, recast as a test on a black box (paper §8):
@@ -96,6 +111,7 @@ python examples/make_data.py data 200000
 cleave probe --pipeline examples/pipeline_logistics.py --input data/day1.csv
 cleave run --pipeline examples/pipeline_logistics.py --input data/day1.csv --output out/routes.csv
 cleave run --pipeline examples/pipeline_logistics.py --input data/day2.csv --output out/routes.csv
+cleave log
 ```
 
 From Python:
@@ -104,10 +120,10 @@ From Python:
 from cleave import Pipeline, Stage
 
 p = Pipeline([Stage("clean", clean), Stage("stats", route_stats), Stage("share", cost_share)],
-             audit_rate=0.05)
-p.load(".cleave/state.pkl")      # no-op on the first run
-report = p.run(todays_export)    # full on first run, incremental after
-p.save(".cleave/state.pkl")
+             audit_rate=0.05, log_path=".cleave/state/runs.jsonl")
+p.load(".cleave/state")                    # no-op on the first run
+report = p.run_file("exports/today.csv")   # or p.run(df), or p.run_changes(inserted, deleted)
+p.save(".cleave/state")                    # Parquet + JSON, no pickle
 print(report.summary())
 ```
 
@@ -136,6 +152,10 @@ python benchmarks/probe_suite.py v0.2                # v0.2 suite -> results/v0.
 python benchmarks/runtime_v02.py aggregate           # also: per-row, vectorized (each about 25 min)
 python benchmarks/detection_v02.py                   # -> results/v0.2/detection.json
 python benchmarks/summarize_v02.py                   # -> results/v0.2/summary.md
+python benchmarks/runtime_v03.py vectorized          # also: per-row (each about 12 min)
+python benchmarks/detection_v03.py && python benchmarks/state_v03.py
+cd benchmarks && python first_run_v03.py && cd ..
+python benchmarks/summarize_v03.py                   # -> results/v0.3/summary.md
 ```
 
 ## Repository layout

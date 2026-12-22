@@ -19,6 +19,8 @@ Two-input stages; see paper §10 and results/v0.4/.
 - Looping terminal demo `docs/media/cleave-demo.gif`, rendered by `docs/media/make_demo_gif.py`
   from real command output.
 - First-run summary says "first run" instead of "source delta -1 rows".
+- Fixes from review of the pull request: `.pkl` state now keeps side tables, and `cleave probe`
+  takes `--side` and classifies two-input stages.
 
 ## 0.3.0 (2026-12-16)
 

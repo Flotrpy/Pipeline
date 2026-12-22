@@ -89,3 +89,31 @@ def test_sides_are_reused_validated_and_saved(tmp_path):
     wider = rt.assign(extra=1)                               # side schema change: rerun and reprobe
     rep = q.run(FACT, sides={"routes": wider})
     assert rep.stages[0].mode == "full" and rep.stages[0].note == "probed"
+
+
+def test_pickle_state_keeps_side_tables(tmp_path):
+    import warnings
+    stages = [Stage("enrich", enrich, side="routes")]
+    p = Pipeline(stages)
+    p.run(FACT, sides={"routes": ROUTES})
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        p.save(tmp_path / "s.pkl")
+        q = Pipeline(stages)
+        assert q.load(tmp_path / "s.pkl")
+    assert q.run(FACT).stages[0].mode == "skip"         # the saved side table is reused
+
+
+def test_cli_probe_and_run_with_side_table(tmp_path, capsys):
+    from cleave.cli import main
+    pipe = tmp_path / "pipe.py"
+    pipe.write_text("from cleave import Stage\n"
+                    "def enrich(a, b):\n    return a.merge(b, on='route')\n"
+                    "STAGES = [Stage('enrich', enrich, side='routes')]\n")
+    FACT.head(5000).to_csv(tmp_path / "f.csv", index=False)
+    ROUTES.to_csv(tmp_path / "r.csv", index=False)
+    assert main(["probe", "--pipeline", str(pipe), "--input", str(tmp_path / "f.csv"),
+                 "--side", f"routes={tmp_path / 'r.csv'}"]) == 0
+    assert "bilinear(route=route)" in capsys.readouterr().out
+    assert main(["run", "--pipeline", str(pipe), "--input", str(tmp_path / "f.csv"),
+                 "--side", f"routes={tmp_path / 'r.csv'}", "--state", str(tmp_path / "st")]) == 0

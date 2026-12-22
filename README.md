@@ -6,7 +6,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-2EA44F)](LICENSE)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white)
 ![polars](https://img.shields.io/badge/polars-2.2-CD792C?logo=polars&logoColor=white)
-![tests](https://img.shields.io/badge/pytest-40%20tests-0A9EDC?logo=pytest&logoColor=white)
+![tests](https://img.shields.io/badge/pytest-42%20tests-0A9EDC?logo=pytest&logoColor=white)
 [![paper](https://img.shields.io/badge/paper-PDF%20preprint-B31B1B)](paper/cleave-paper.pdf)
 [![cite](https://img.shields.io/badge/cite-CITATION.cff-555555)](CITATION.cff)
 

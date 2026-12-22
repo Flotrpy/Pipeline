@@ -204,7 +204,7 @@ class Pipeline:
                           DeprecationWarning, stacklevel=2)
             st = {"certs": self.certs, "outs": self.outs, "src": self.src, "runs": self.runs,
                   "costs": [list(c.obs) for c in self.costs], "hash_backend": HASH_BACKEND,
-                  "stages": [s.name for s in self.stages]}
+                  "stages": [s.name for s in self.stages], "sides": self.sides}
             Path(path).parent.mkdir(parents=True, exist_ok=True)
             with open(path, "wb") as fh:
                 pickle.dump(st, fh, protocol=pickle.HIGHEST_PROTOCOL)
@@ -229,11 +229,13 @@ class Pipeline:
                           "ignoring it and running in full", stacklevel=2)
             return False
         self.certs, self.outs, self.src, self.runs = state["certs"], state["outs"], state["src"], state["runs"]
+        self.sides = state.get("sides", {})
         for c, obs in zip(self.costs, state.get("costs", [])):
             c.obs.extend(obs)
         if state.get("hash_backend") != HASH_BACKEND:   # hashes from another library version
             self.src = Table.of(self.src.df) if self.src is not None else None
             self.outs = [Table.of(t.df) if t is not None else None for t in self.outs]
+            self.sides = {k: Table.of(t.df) for k, t in self.sides.items()}
         return True
 
     @property

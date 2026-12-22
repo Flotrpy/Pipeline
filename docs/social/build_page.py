@@ -33,7 +33,7 @@ def dev():
 def alt_texts():
     rows = {}
     for line in (ROOT / "figures" / "README.md").read_text().splitlines():
-        m = re.match(r"\|\s*(fig[\w-]+\.png)\s*\|\s*(.*?)\s*\|$", line)
+        m = re.match(r"\|\s*((?:fig[\w-]+\.png)|(?:[\w-]+\.gif))\s*\|\s*(.*?)\s*\|$", line)
         if m:
             rows[m.group(1)] = m.group(2)
     return [{"file": f, "alt": a} for f, a in rows.items()]

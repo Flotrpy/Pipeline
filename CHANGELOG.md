@@ -16,7 +16,7 @@ Two-input stages; see paper §10 and results/v0.4/.
 - README tests badge pinned to `main`.
 - README reorganized for new readers (demo, install, quick start, results, version history in
   collapsible sections; figures follow the GitHub light/dark theme).
-- Looping terminal demo `docs/media/cleave-demo.gif`, rendered by `docs/media/make_demo_gif.py`
+- Looping terminal demo `figures/cleave-demo.gif`, rendered by `docs/media/make_demo_gif.py`
   from real command output.
 - First-run summary says "first run" instead of "source delta -1 rows".
 - Fixes from review of the pull request: `.pkl` state now keeps side tables, and `cleave probe`

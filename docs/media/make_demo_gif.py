@@ -1,4 +1,4 @@
-"""Render docs/media/cleave-demo.gif: a looping terminal animation of real Cleave runs.
+"""Render figures/cleave-demo.gif: a looping terminal animation of real Cleave runs.
 
 The script runs the actual CLI on a fresh 200,000-row demo export (probe, a first run,
 a refresh after 0.1% of rows changed, and the run log), captures what the commands print,
@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs" / "media" / "cleave-demo.gif"
+OUT = ROOT / "figures" / "cleave-demo.gif"
 PIPE = ROOT / "examples" / "pipeline_logistics.py"
 
 BG, FG, MUTED, PROMPT = "#111111", "#e8e8e8", "#9a9a9a", "#56B4E9"   # Okabe-Ito sky blue

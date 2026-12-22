@@ -13,7 +13,7 @@
 **Incremental ETL for plain Python pipelines.** Cleave works out how to update each step of your pipeline by *running it*, so when 100 rows of a million-row export change, you don't recompute everything.
 
 <p align="center">
-  <img src="docs/media/cleave-demo.gif" alt="Terminal recording: cleave probe classifies three steps as row, key(route) and global; a first cleave run processes 200,000 rows in about 2.5 s; after 0.1% of rows change, the next run reads 134 of 3,093 file chunks and finishes in about 0.6 s; cleave log lists both runs." width="900">
+  <img src="figures/cleave-demo.gif" alt="Terminal recording: cleave probe classifies three steps as row, key(route) and global; a first cleave run processes 200,000 rows in about 2.5 s; after 0.1% of rows change, the next run reads 134 of 3,093 file chunks and finishes in about 0.6 s; cleave log lists both runs." width="900">
 </p>
 <p align="center"><sub>Real output from <code>docs/media/make_demo_gif.py</code>, which runs the commands on a 200,000-row demo export.</sub></p>
 
@@ -248,7 +248,7 @@ python benchmarks/summarize_v03.py                   # -> results/v0.3/summary.m
 python benchmarks/join_suite_v04.py && python benchmarks/runtime_v04.py
 python benchmarks/summarize_v04.py                   # -> results/v0.4/summary.md
 python benchmarks/figures.py                         # -> figures/*.png|svg|pdf (light and dark)
-python docs/media/make_demo_gif.py                   # -> docs/media/cleave-demo.gif
+python docs/media/make_demo_gif.py                   # -> figures/cleave-demo.gif
 ```
 
 </details>

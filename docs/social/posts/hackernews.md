@@ -1,19 +1,22 @@
 <!-- title -->
-Show HN: Cleave, incremental ETL that tests each step to learn how to update it
+Show HN: Cleave, incremental ETL that tells inner from left joins by testing
 <!-- url -->
 https://github.com/Flotrpy/Pipeline
 <!-- first comment -->
 Hi HN. Cleave refreshes a pandas pipeline incrementally without reading its code, without a change log, and without annotations.
 
-How: for each step f, it samples real input and checks on random splits whether f(A) + f(B) equals f(A + B) as bags of rows. If that holds for any split, the step is row-local and only changed rows go through it. If it holds only when each key value stays on one side, only the touched groups rerun. If output columns combine by sum, max, min or a count-weighted mean (found by testing), partial results are merged. Otherwise the step reruns in full. Changes flow between steps as signed bags, and an audit occasionally reruns a step in full to catch wrong classifications.
+For each step f it samples real input and checks on random splits whether f(A) + f(B) equals f(A + B) as bags of rows. That sorts the step into row-local (only changed rows go through it), key-local (only touched groups rerun, and it finds the key), mergeable (partial outputs combine by sum, max, min or a count-weighted mean, found by testing), or global. Changes flow between steps as signed bags, and audits occasionally rerun a step in full to catch wrong classifications.
 
-The interesting failure: v0.1 lost to just rerunning cheap vectorized pipelines (0.751 s vs 0.597 s at 0.01% changed), because with no change log it hashed every row to find the diff. v0.3 splits the CSV export into content-defined chunks (rsync-style) with BLAKE2b digests and only parses chunks it hasn't seen. Measured from a 106 MB CSV with 1M rows, 4 vCPU, pandas 3.0.5, polars 2.2.0, median of 3:
-- 0.01% scattered change: 1.315 s vs 2.447 s full rerun
-- 0.1% appended: 1.000 s vs 2.408 s
-- 10% scattered: 3.456 s vs 2.499 s, so it still loses there
-- known changes (CDC mode): 0.166 to 0.966 s
-All 48 v0.3 refreshes matched a full rerun exactly.
+v0.4 does the same for two-input steps like f(shipments, routes). It tests linearity in each input, plus a co-key: splitting both tables by the same key values. It finds the key pair itself, including renamed keys. A bilinear step is updated with f(A',B') = f(A,B) − f(DA,B) + f(IA,B) − f(A',DB) + f(A',IB), each term restricted to its keys. The surprise: an inner join passes, but a left join fails right-linearity, because an unmatched shipment comes out once per half of a split side table. So the algebra alone decides that a rate change can flow through the inner join but must rerun the left join.
 
-Caveats: one machine, synthetic data, probe suites I wrote myself, and probing finds counterexamples but proves nothing. The paper (preprint, not reviewed) and every raw result are in the repo, including the cases where it loses.
+Numbers (1M shipments from CSV, 2,000-row route table, 4 vCPU, pandas 3.0.5, polars 2.2.0, median of 3), for one route's rate changed:
+- inner join: 0.988 s, with 1,036 rows passed through the join
+- left join: 1.338 s
+- join treated as a black box: 1.399 s
+- full recompute: 3.093 s
 
-I'd especially like transforms that fool the probe, and real exports to test the chunking on.
+It is still slower at 1% scattered fact changes (3.205 s vs 3.079 s).
+
+Where it lied: a semi-join and a dedup-then-join passed as bilinear because the route table had no duplicate rows. Injecting duplicates into both inputs took the two-input suite from 45/55 to 55/55 exact.
+
+Caveats: one machine, synthetic data, suites I wrote myself, and probing finds counterexamples but proves nothing. The preprint and every raw result are in the repo. I'd love joins that fool it.

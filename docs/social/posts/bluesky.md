@@ -1,2 +1,2 @@
-Cleave: incremental ETL that never reads your code. It tests each step on halves of the data, and v0.3 parses only changed chunks of the CSV. 1M rows, 0.01% changed: 1.315 s vs 2.447 s full rerun. Still slower at 10% scattered changes.
+Cleave: incremental ETL that tests each step on halves of the data instead of reading its code. It tells an inner join (update by delta) from a left join (rerun) just by running them. One route's rate changed: 0.988 s vs 3.093 s full recompute.
 https://github.com/Flotrpy/Pipeline

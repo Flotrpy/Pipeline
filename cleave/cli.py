@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from .pipeline import Pipeline
+from .join import probe_join
 from .probe import probe
 
 
@@ -42,15 +43,31 @@ def _write(df: pd.DataFrame, path: str) -> None:
         df.to_csv(p, index=False)
 
 
+def _sides(specs) -> dict:
+    sides = {}
+    for spec in specs:
+        name, _, path = spec.partition("=")
+        if not path:
+            raise SystemExit(f"--side expects name=path, got {spec!r}")
+        sides[name] = _read(path)
+    return sides
+
+
 def cmd_probe(a) -> int:
     df = _read(a.input)
+    sides = _sides(a.side)
     for st in _load_stages(a.pipeline):
-        cert = probe(st.fn, df, seed=a.seed)
+        if st.side is not None:
+            if st.side not in sides:
+                raise SystemExit(f"stage {st.name!r} needs --side {st.side}=PATH")
+            cert = probe_join(st.fn, df, sides[st.side], seed=a.seed)
+        else:
+            cert = probe(st.fn, df, seed=a.seed)
         flag = "  (order-sensitive)" if cert.order_sensitive else ""
         print(f"{st.name:<20} {cert.describe():<24} checks={cert.checks_run}{flag}")
         for n in cert.notes:
             print(f"{'':<20} note: {n}")
-        df = st.fn(df)
+        df = st.fn(df) if st.side is None else st.fn(df, sides[st.side])
     return 0
 
 
@@ -59,17 +76,18 @@ def cmd_run(a) -> int:
     p = Pipeline(_load_stages(a.pipeline), audit_rate=a.audit_rate, seed=a.seed,
                  log_path=None if a.no_log else state / "runs.jsonl")
     p.load(state)
+    sides = _sides(a.side)
     if a.inserted or a.deleted:                 # known changes (CDC): no change detection
         cols = p.src.df.columns if p.src is not None else None
         empty = pd.DataFrame(columns=cols) if cols is not None else pd.DataFrame()
         rep = p.run_changes(_read(a.inserted) if a.inserted else empty,
-                            _read(a.deleted) if a.deleted else empty)
+                            _read(a.deleted) if a.deleted else empty, sides=sides)
     elif not a.input:
         raise SystemExit("give --input, or --inserted/--deleted")
     elif Path(a.input).suffix == ".csv":
-        rep = p.run_file(a.input)               # unchanged chunks are never parsed
+        rep = p.run_file(a.input, sides=sides)  # unchanged chunks are never parsed
     else:
-        rep = p.run(_read(a.input))
+        rep = p.run(_read(a.input), sides=sides)
     p.save(state)
     if a.output:
         _write(p.output, a.output)
@@ -98,6 +116,8 @@ def main(argv=None) -> int:
     pr.add_argument("--pipeline", required=True)
     pr.add_argument("--input", required=True)
     pr.add_argument("--seed", type=int, default=0)
+    pr.add_argument("--side", action="append", default=[], metavar="NAME=PATH",
+                    help="a side table for two-input stages (repeatable)")
     pr.set_defaults(fn=cmd_probe)
     rn = sub.add_parser("run", help="run a pipeline, incrementally if state exists")
     rn.add_argument("--pipeline", required=True)
@@ -106,6 +126,8 @@ def main(argv=None) -> int:
     rn.add_argument("--deleted", help="known deleted rows (.csv/.parquet), instead of --input")
     rn.add_argument("--state", default=".cleave/state", help="state directory")
     rn.add_argument("--no-log", action="store_true", help="do not append to <state>/runs.jsonl")
+    rn.add_argument("--side", action="append", default=[], metavar="NAME=PATH",
+                    help="a side table for two-input stages (repeatable); omitted sides are reused unchanged")
     rn.add_argument("--output")
     rn.add_argument("--audit-rate", type=float, default=0.05)
     rn.add_argument("--seed", type=int, default=0)

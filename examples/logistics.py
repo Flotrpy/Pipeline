@@ -130,3 +130,47 @@ def mutate(df: pd.DataFrame, frac: float, seed: int, routes: list | None = None,
     template["shipment_id"] = np.arange(k) + int(out["shipment_id"].max()) + 1 + seed * 10_000_000
     out = out.drop(index=dele)
     return pd.concat([out, template], ignore_index=True)
+
+
+# ---- v0.4: a dimension table and two-input (join) stages --------------------------
+
+def make_routes(n_routes: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """Route dimension: one row per route with its region, distance and rate."""
+    rng = np.random.default_rng(seed)
+    r = np.arange(n_routes)
+    return pd.DataFrame({
+        "route": np.char.add("R", r.astype(str)),
+        "region": np.char.add("G", (r // 50).astype(str)),
+        "distance_km": np.round(rng.uniform(20, 2500, n_routes), 1),
+        "rate_per_km": np.round(rng.uniform(0.4, 2.2, n_routes), 3),
+    })
+
+
+def change_rates(routes: pd.DataFrame, k: int, seed: int) -> pd.DataFrame:
+    """A rate-card update: k routes get a new rate per km."""
+    rng = np.random.default_rng(seed)
+    out = routes.copy()
+    idx = rng.choice(len(out), k, replace=False)
+    out.loc[idx, "rate_per_km"] = np.round(rng.uniform(0.4, 2.2, k), 3)
+    return out
+
+
+def enrich(df: pd.DataFrame, routes: pd.DataFrame) -> pd.DataFrame:
+    """Inner join with the route dimension, then an estimated cost per shipment."""
+    out = df.merge(routes, on="route", how="inner")
+    out["est_cost"] = (out["distance_km"] * out["rate_per_km"] * out["weight_kg"] / 1000).round(4)
+    return out
+
+
+def enrich_left(df: pd.DataFrame, routes: pd.DataFrame) -> pd.DataFrame:
+    """The same as enrich, but a left join: shipments on unknown routes are kept."""
+    out = df.merge(routes, on="route", how="left")
+    out["est_cost"] = (out["distance_km"] * out["rate_per_km"] * out["weight_kg"] / 1000).round(4)
+    return out
+
+
+def region_totals(df: pd.DataFrame) -> pd.DataFrame:
+    """Per-region totals of the enriched shipments (mergeable by sum)."""
+    g = df.groupby("region", sort=False, dropna=False)
+    return pd.DataFrame({"shipments": g.size(), "est_cost": g["est_cost"].sum(),
+                         "weight_kg": g["weight_kg"].sum()}).reset_index()

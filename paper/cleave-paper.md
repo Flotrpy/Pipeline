@@ -1,7 +1,7 @@
 ---
 title: "Split Probing: Inferring Incremental Refresh Plans for Black-Box ETL Transforms"
 author: "Affan Shaik"
-date: "December 2026 · Version 0.3 · Preprint, not peer reviewed"
+date: "December 2026 · Version 0.4 · Preprint, not peer reviewed"
 abstract: |
   Incremental view maintenance can refresh a derived table much faster than recomputing
   it, but it needs an analysable query plan, a change log from the source, or
@@ -32,7 +32,11 @@ abstract: |
   the chunks that changed. With that, the cheap vectorized pipeline refreshed a 0.01%
   scattered change in 1.315 s against 2.447 s for a full recompute, though it still loses
   at 10% scattered changes. v0.3 also accepts known changes from a CDC feed, makes delta
-  probing adaptive, and stores state as Parquet. Code, data generator and raw results are
+  probing adaptive, and stores state as Parquet. Version 0.4 (§10) extends probing to
+  two-input steps. Three identities (linear in each input, and co-keyed on a column pair
+  it finds itself) tell an inner join from a left join without being told. For the inner
+  join, a one-route rate change refreshed in 0.988 s against 3.093 s for a full recompute,
+  passing 1,036 of 997,310 rows through the join. Code, data generator and raw results are
   released under Apache-2.0.
 ---
 
@@ -86,6 +90,8 @@ pipeline recomputes it. The contributions are:
 7. Content-defined chunking of CSV exports, so that unchanged parts of the source are never
    parsed or hashed, plus a known-change input, adaptive delta probing and Parquet state
    (§9).
+8. Split probing for two-input steps, with a bilinear delta rule restricted by a probed
+   co-key, which separates inner from left joins by behaviour alone (§10).
 
 I searched for prior work that infers incrementality of black-box ETL transforms by
 testing and did not find any (§7). That is not proof that none exists, and the claim
@@ -95,7 +101,7 @@ should be read as "to my knowledge".
 
 **Bags.** A table is a finite bag (multiset) of rows. Write $A \uplus B$ for bag union
 (counts add), $A - B$ for bag difference, and $T|_K$ for the rows of $T$ whose key value
-lies in the set $K$. A transform is a function $f$ from bags to bags. Row order is not
+lies in the set $K$ ($K^{c}$ is its complement). A transform is a function $f$ from bags to bags. Row order is not
 part of a bag. §6.3 shows what that costs.
 
 **Changes.** Between runs, the source changes from $T$ to
@@ -121,9 +127,9 @@ $f(A \uplus B) = f(A) \uplus f(B)$ for all $A, B$ that share no value of $k$.
 **Rule 2.** Let $K$ be the set of key values that appear in $I \uplus D$. If $f$ is
 key-local on $k$, then $f(T') = \big(f(T) - f(T|_K)\big) \uplus f(T'|_K)$.
 
-*Proof.* $T|_K$ and $T|_{\bar K}$ share no key value, so
-$f(T) = f(T|_K) \uplus f(T|_{\bar K})$. The change touches only keys in $K$, so
-$T'|_{\bar K} = T|_{\bar K}$ and $f(T') = f(T'|_K) \uplus f(T|_{\bar K})$. Substitute. ∎
+*Proof.* $T|_K$ and $T|_{K^{c}}$ share no key value, so
+$f(T) = f(T|_K) \uplus f(T|_{K^{c}})$. The change touches only keys in $K$, so
+$T'|_{K^{c}} = T|_{K^{c}}$ and $f(T') = f(T'|_K) \uplus f(T|_{K^{c}})$. Substitute. ∎
 
 Rule 2 does not need the key to appear in the output, and it does not need to know what
 $f$ computes per group. It needs the previous input $T$, which Cleave keeps (it is the
@@ -649,7 +655,109 @@ mature systems remain the better choice when those features are needed.
 recompute, and all 48 `run_changes` refreshes matched it after rounding floats to 6
 decimals. The test suite has 31 tests.
 
-# 10. Limitations
+# 10. Version 0.4: two inputs, and telling an inner join from a left join
+
+Every version so far had one limit in common: a step took one table. Real ETL joins facts
+(shipments) to dimensions (routes, rate cards, carriers), and dimensions change too. When
+one route's price changes, a pipeline with a black-box join has two options: recompute
+the join, or trust a hand-written rule. Version 0.4 extends split probing to steps
+`f(main, side)` and finds which refresh rule applies, again by running `f`. Numbers are in
+`results/v0.4/` and `results/v0.4/summary.md`.
+
+## 10.1 Three identities on two inputs
+
+With $A$ the main table and $B$ the side table:
+
+- **left-linear:** $f(A_1 ⊎ A_2, B) = f(A_1, B) ⊎ f(A_2, B)$ for random splits of $A$;
+- **right-linear:** $f(A, B_1 ⊎ B_2) = f(A, B_1) ⊎ f(A, B_2)$ for random splits of $B$;
+- **co-keyed on $(a, b)$:** $f(A, B) = f(A|_K, B|_K) ⊎ f(A|_{K^{c}}, B|_{K^{c}})$, where $K$ is a
+  random subset of key values, applied to column $a$ of $A$ and column $b$ of $B$ together.
+  Candidate pairs are same-named columns, then pairs where most of $b$'s values occur in
+  $a$, so a renamed key (`route` against `route_id`) is found too.
+
+A step that is both left- and right-linear is **bilinear**; one that is only left-linear is
+**left**; anything else is **global**.
+
+**Rule 4 (bilinear).** With $A' = (A - D_A) ⊎ I_A$ and $B' = (B - D_B) ⊎ I_B$,
+$$f(A', B') = f(A, B) - f(D_A, B) ⊎ f(I_A, B) - f(A', D_B) ⊎ f(A', I_B).$$
+*Proof.* Apply Rule 1 to the second argument with the first fixed at $A'$, then to the first
+argument with the second fixed at $B$. Each step uses only one linearity. ∎
+
+With a co-key, each term shrinks: $f(X, Y) = f(X, Y|_{K(X)})$, where $K(X)$ is the set of
+key values in $X$. This follows from the co-key identity and $f(∅, \cdot) = ∅$, which
+left-linearity implies. So a price change for one route evaluates $f$ only on that route's
+shipments, against the old and new price rows. A **left** step refreshes changes in $A$
+the same way, but must rerun on any change to $B$.
+
+## 10.2 The inner-join / left-join distinction
+
+An inner join and a left join look almost identical in code (`how="inner"` against
+`how="left"`). The probe classifies them differently without being told. An inner join
+passes all three identities. A left join fails right-linearity, because a shipment whose
+route is missing from one half of a split side table is emitted, with empty columns, once
+per half. So Cleave learns from behaviour alone that a dimension change can be pushed
+through an inner join row by row, but forces a left join to rerun. The same test sorts
+semi-joins, anti-joins and steps that use a whole-side statistic (an average rate) as
+*left*: correct for the main table, unsafe to update from side changes. A join followed
+by a normalization over the whole result is *global*.
+
+On a suite of 11 two-input transforms with hand-labelled truths and 5 seeds each, the
+probe chose the exact class and co-key in 55 of 55 runs with duplicate injection on both
+inputs. Without injection it got 45 exact and 10 unsafe: the semi-join and a "deduplicate
+the side table, then join" step passed as bilinear in all 5 seeds. The route table has one
+row per route, so nothing in it could expose them. This is the failure of §6.1, appearing
+again on the second input. The median probe took 0.452 s.
+
+## 10.3 Results
+
+The pipeline is `clean` → `enrich` (join with a 2,000-row route table, then an estimated
+cost per shipment) → per-region totals, on 1,000,000 shipments read from CSV with
+`run_file`. Four variants saw the same sequence of changes: a full recompute, Cleave with
+an inner-join `enrich` (probed `bilinear(route=route)`), Cleave with a left-join `enrich`
+(probed `left(route=route)`), and Cleave with the inner join *declared* global, which shows
+what a black-box join without algebra costs.
+
+![Figure 6. Rate-card updates refreshed through an inner join (bilinear), a left join (left-linear) and a join treated as a black box.](../figures/fig6-v04-joins.png)
+
+| change | full recompute | inner (bilinear) | left | join as black box | rows through `enrich` (inner) |
+|---|---|---|---|---|---|
+| 1 route's rate | 3.093 s | 0.988 s | 1.338 s | 1.399 s | 1,036 |
+| 20 routes' rates | 2.963 s | 0.903 s | 1.345 s | 1.324 s | 19,796 |
+| 200 routes' rates | 2.853 s | 1.003 s | 1.237 s | 1.297 s | 199,350 |
+| 0.01% of facts | 2.991 s | 1.799 s | 1.659 s | 2.025 s | 132 |
+| 1% of facts | 3.079 s | 3.205 s | 2.435 s | 3.068 s | 13,286 |
+| 0.1% facts + 20 routes | 3.155 s | 1.525 s | 1.969 s | 2.019 s | 21,467 |
+
+Medians of 3 refreshes; a full recompute of the left-join pipeline took 2.707 to 3.162 s
+(median per row of the table).
+
+1. **Dimension updates are where bilinearity pays.** For one changed route, the inner join
+   passed 1,036 rows to `enrich` instead of 997,310. The black-box join still beat a full
+   recompute, because chunked reading and the other incremental stages help it too. The
+   gap between the black-box join and the inner join is what the probe adds.
+2. **The left join behaves as its class says.** A rate change reruns its `enrich`
+   (`full(side)`), while fact changes go through the delta rule (`left`, 132 rows at 0.01%).
+3. **Not a universal win.** At 1% scattered fact changes, the inner variant's median
+   (3.205 s, range 2.350 to 3.607 s) was above the full recompute (3.079 s). That case is
+   dominated by parsing changed chunks (§9.1), and the timings varied widely.
+4. **Correctness.** All 18 refreshes of every variant matched a full recompute after
+   rounding floats to 6 decimals; 11 of 18 matched exactly. The 7 exact misses happened in
+   all three variants alike, including the one that recomputes the join in full. That
+   points at float summation in the downstream region totals rather than at Rule 4, but I
+   did not trace them individually.
+5. **First run.** With probing, the first run took 6.536 to 7.243 s across the three
+   variants.
+
+**Caveats of v0.4.**
+- A side table is an external table passed by name, and it is hashed in full whenever it is
+  passed, so it is meant to be dimension-sized.
+- Two inputs that both come from the pipeline, and steps with more than two inputs, are not
+  supported.
+- Delta probing does not yet cover two-input steps, although audits do.
+- The co-key search tries single-column pairs only.
+- The suite and the classes are mine, as before.
+
+# 11. Limitations
 
 - **One machine, one synthetic dataset, one run per configuration.** Three refreshes per
   point, no confidence intervals. Results on real exports may differ.
@@ -668,8 +776,9 @@ decimals. The test suite has 31 tests.
 - **Chunked reading** works only for newline-delimited CSV whose bytes mostly stay in
   place. It loses to a full recompute at 10% scattered changes, and a re-sorted export
   gets no benefit.
-- **Single-input stages only.** Joins between two changing tables are not supported; a join
-  with a static table is fine because the static table acts as part of $f$.
+- **At most two inputs per stage** (since v0.4), and the second must be an external side
+  table, hashed in full whenever it is passed. Joins of two pipeline-internal tables, and
+  delta probing of two-input stages, are not supported.
 - **Bag semantics.** Row order is not preserved, and order-dependent or float-tie-sensitive
   transforms can differ from a full run (§6.3).
 - **Memory.** The source snapshot and every stage output are kept in memory. Since v0.3
@@ -678,7 +787,7 @@ decimals. The test suite has 31 tests.
   Feldera. The baseline is the same pandas code run in full.
 - **No one else has reviewed this.** This is a preprint by one author.
 
-# 11. Conclusion
+# 12. Conclusion
 
 A pipeline can learn a useful amount about a transform it cannot read by running it on
 split inputs: whether it maps rows independently and, if not, which column it groups by.
@@ -688,9 +797,8 @@ expensive per row. It also shows that without a change log, detecting the change
 more than the transform. Version 0.2 shows that mechanisms from analysable systems carry
 over to opaque code once they are recast as tests. Merge operators can be found by trying
 them, costs can be learned from timings, and certificates can be re-checked on the rows
-that arrive. Future work: chunk-level change detection over raw files so that unchanged
-regions are never hashed, an index that makes delta probing independent of table size,
-two-input joins, and a larger merge menu. Version 0.3 removed the largest fixed cost for
+that arrive. Future work: an index that makes delta probing independent of table size,
+joins between pipeline-internal tables, multi-column co-keys, and a larger merge menu. Version 0.3 removed the largest fixed cost for
 file exports by not reading what did not change. What remains is the cost of the
 transforms on the change itself, which is what incremental maintenance was meant to pay.
 

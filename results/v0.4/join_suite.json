@@ -1,0 +1,1113 @@
+{
+ "meta": {
+  "pandas": "3.0.5",
+  "numpy": "2.5.3",
+  "python": "3.13.18",
+  "main_rows": 19941,
+  "side_rows": 1000,
+  "seeds": 5,
+  "transforms": 11
+ },
+ "rows": [
+  {
+   "augment": false,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.552
+  },
+  {
+   "augment": false,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5519
+  },
+  {
+   "augment": false,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5434
+  },
+  {
+   "augment": false,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5271
+  },
+  {
+   "augment": false,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5298
+  },
+  {
+   "augment": false,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4795
+  },
+  {
+   "augment": false,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5182
+  },
+  {
+   "augment": false,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4959
+  },
+  {
+   "augment": false,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4884
+  },
+  {
+   "augment": false,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4518
+  },
+  {
+   "augment": false,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4888
+  },
+  {
+   "augment": false,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.484
+  },
+  {
+   "augment": false,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4202
+  },
+  {
+   "augment": false,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4824
+  },
+  {
+   "augment": false,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.508
+  },
+  {
+   "augment": false,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.409
+  },
+  {
+   "augment": false,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4349
+  },
+  {
+   "augment": false,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4189
+  },
+  {
+   "augment": false,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4452
+  },
+  {
+   "augment": false,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4137
+  },
+  {
+   "augment": false,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.3889
+  },
+  {
+   "augment": false,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4374
+  },
+  {
+   "augment": false,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4787
+  },
+  {
+   "augment": false,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.3869
+  },
+  {
+   "augment": false,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.3688
+  },
+  {
+   "augment": false,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.6029
+  },
+  {
+   "augment": false,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5942
+  },
+  {
+   "augment": false,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.6067
+  },
+  {
+   "augment": false,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5985
+  },
+  {
+   "augment": false,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5797
+  },
+  {
+   "augment": false,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4103
+  },
+  {
+   "augment": false,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4549
+  },
+  {
+   "augment": false,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4332
+  },
+  {
+   "augment": false,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4519
+  },
+  {
+   "augment": false,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4941
+  },
+  {
+   "augment": false,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5766
+  },
+  {
+   "augment": false,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5484
+  },
+  {
+   "augment": false,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5076
+  },
+  {
+   "augment": false,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5474
+  },
+  {
+   "augment": false,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "unsafe",
+   "checks": 29,
+   "seconds": 0.5239
+  },
+  {
+   "augment": false,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 0,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1622
+  },
+  {
+   "augment": false,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 1,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1506
+  },
+  {
+   "augment": false,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 2,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1424
+  },
+  {
+   "augment": false,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 3,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1341
+  },
+  {
+   "augment": false,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 4,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1334
+  },
+  {
+   "augment": false,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 0,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0487
+  },
+  {
+   "augment": false,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 1,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.046
+  },
+  {
+   "augment": false,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 2,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0493
+  },
+  {
+   "augment": false,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 3,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0526
+  },
+  {
+   "augment": false,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 4,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0501
+  },
+  {
+   "augment": false,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 0,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0483
+  },
+  {
+   "augment": false,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 1,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0375
+  },
+  {
+   "augment": false,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 2,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0383
+  },
+  {
+   "augment": false,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 3,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0418
+  },
+  {
+   "augment": false,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 4,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0392
+  },
+  {
+   "augment": true,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5167
+  },
+  {
+   "augment": true,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5302
+  },
+  {
+   "augment": true,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5337
+  },
+  {
+   "augment": true,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5775
+  },
+  {
+   "augment": true,
+   "transform": "inner join",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5522
+  },
+  {
+   "augment": true,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.514
+  },
+  {
+   "augment": true,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5014
+  },
+  {
+   "augment": true,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5017
+  },
+  {
+   "augment": true,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4712
+  },
+  {
+   "augment": true,
+   "transform": "inner join, plain merge",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4811
+  },
+  {
+   "augment": true,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4607
+  },
+  {
+   "augment": true,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4227
+  },
+  {
+   "augment": true,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4928
+  },
+  {
+   "augment": true,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5512
+  },
+  {
+   "augment": true,
+   "transform": "inner join on renamed key",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(route=route_id)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5237
+  },
+  {
+   "augment": true,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 0,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4444
+  },
+  {
+   "augment": true,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 1,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4687
+  },
+  {
+   "augment": true,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 2,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4372
+  },
+  {
+   "augment": true,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 3,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.445
+  },
+  {
+   "augment": true,
+   "transform": "inner join with small table",
+   "truth": "bilinear",
+   "seed": 4,
+   "got": "bilinear(carrier=carrier)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.492
+  },
+  {
+   "augment": true,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.3901
+  },
+  {
+   "augment": true,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.3622
+  },
+  {
+   "augment": true,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4008
+  },
+  {
+   "augment": true,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4362
+  },
+  {
+   "augment": true,
+   "transform": "left join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4524
+  },
+  {
+   "augment": true,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4685
+  },
+  {
+   "augment": true,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5034
+  },
+  {
+   "augment": true,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4974
+  },
+  {
+   "augment": true,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4648
+  },
+  {
+   "augment": true,
+   "transform": "semi-join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4799
+  },
+  {
+   "augment": true,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4587
+  },
+  {
+   "augment": true,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4781
+  },
+  {
+   "augment": true,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4684
+  },
+  {
+   "augment": true,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4791
+  },
+  {
+   "augment": true,
+   "transform": "anti-join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4469
+  },
+  {
+   "augment": true,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 0,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4139
+  },
+  {
+   "augment": true,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 1,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4326
+  },
+  {
+   "augment": true,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 2,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.5089
+  },
+  {
+   "augment": true,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 3,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4844
+  },
+  {
+   "augment": true,
+   "transform": "dedup side, then join",
+   "truth": "left",
+   "seed": 4,
+   "got": "left(route=route)",
+   "outcome": "exact",
+   "checks": 29,
+   "seconds": 0.4395
+  },
+  {
+   "augment": true,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 0,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1513
+  },
+  {
+   "augment": true,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 1,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1745
+  },
+  {
+   "augment": true,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 2,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1882
+  },
+  {
+   "augment": true,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 3,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.154
+  },
+  {
+   "augment": true,
+   "transform": "whole-side statistic",
+   "truth": "left",
+   "seed": 4,
+   "got": "left",
+   "outcome": "exact",
+   "checks": 22,
+   "seconds": 0.1766
+  },
+  {
+   "augment": true,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 0,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0621
+  },
+  {
+   "augment": true,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 1,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.051
+  },
+  {
+   "augment": true,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 2,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.035
+  },
+  {
+   "augment": true,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 3,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0526
+  },
+  {
+   "augment": true,
+   "transform": "join, then normalize",
+   "truth": "global",
+   "seed": 4,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0518
+  },
+  {
+   "augment": true,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 0,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0399
+  },
+  {
+   "augment": true,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 1,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0479
+  },
+  {
+   "augment": true,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 2,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0552
+  },
+  {
+   "augment": true,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 3,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0523
+  },
+  {
+   "augment": true,
+   "transform": "join, then sum per route",
+   "truth": "global",
+   "seed": 4,
+   "got": "global",
+   "outcome": "exact",
+   "checks": 12,
+   "seconds": 0.0474
+  }
+ ]
+}

@@ -4,8 +4,8 @@ title: "Cleave: incremental ETL for black-box transforms, driven by split probin
 authors:
   - given-names: Affan
     family-names: Shaik
-version: 0.3.0
-date-released: 2026-12-15
+version: 0.4.0
+date-released: 2026-12-22
 license: Apache-2.0
 repository-code: "https://github.com/Flotrpy/Pipeline"
 keywords:

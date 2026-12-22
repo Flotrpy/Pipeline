@@ -66,7 +66,8 @@ class RunReport:
     def summary(self) -> str:
         src = f" via {self.source_mode} {self.source_seconds:.3f}s" if self.source_mode else ""
         chunks = f", parsed {self.chunks_parsed}/{self.chunks_total} chunks" if self.chunks_total else ""
-        lines = [f"run {self.run}: source delta {self.source_delta} rows{src}{chunks}, {self.seconds:.3f}s"
+        what = "first run" if self.source_delta < 0 else f"source delta {self.source_delta} rows"
+        lines = [f"run {self.run}: {what}{src}{chunks}, {self.seconds:.3f}s"
                  + (f" ({self.note})" if self.note else "")]
         for s in self.stages:
             audit = "" if not s.audited else f" audit={'ok' if s.audit_ok else 'MISMATCH'}"

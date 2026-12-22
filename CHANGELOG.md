@@ -14,6 +14,11 @@ Two-input stages; see paper §10 and results/v0.4/.
 - Example dimension table (`make_routes`, `change_rates`, `enrich`, `enrich_left`, `region_totals`),
   two-input probe suite and join benchmark, figure 6.
 - README tests badge pinned to `main`.
+- README reorganized for new readers (demo, install, quick start, results, version history in
+  collapsible sections; figures follow the GitHub light/dark theme).
+- Looping terminal demo `docs/media/cleave-demo.gif`, rendered by `docs/media/make_demo_gif.py`
+  from real command output.
+- First-run summary says "first run" instead of "source delta -1 rows".
 
 ## 0.3.0 (2026-12-16)
 

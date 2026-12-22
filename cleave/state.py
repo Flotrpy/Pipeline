@@ -76,6 +76,9 @@ def save_dir(p, path: Path) -> None:
     for i, t in enumerate(p.outs):
         if t is not None:
             formats[f"out_{i}"] = _write_table(t, tmp / f"out_{i}")
+    side_names = sorted(p.sides)
+    for j, name in enumerate(side_names):
+        formats[f"side_{j}"] = _write_table(p.sides[name], tmp / f"side_{j}")
     certs = []
     for c in p.certs:
         if c is None:
@@ -83,6 +86,7 @@ def save_dir(p, path: Path) -> None:
             continue
         d = asdict(c)
         d["key"] = list(c.key) if c.key is not None else None
+        d["side_key"] = list(c.side_key) if c.side_key is not None else None
         certs.append(d)
     chunks = None
     if p.chunks is not None:
@@ -93,7 +97,7 @@ def save_dir(p, path: Path) -> None:
         "stages": [s.name for s in p.stages], "certificates": certs,
         "costs": [list(map(list, c.obs)) for c in p.costs], "dp_rates": p.dp_rates,
         "seen": [{str(k): sorted(v) for k, v in s.items()} for s in p.seen],
-        "chunks": chunks, "tables": formats,
+        "chunks": chunks, "tables": formats, "sides": side_names,
     }
     (tmp / "meta.json").write_text(json.dumps(meta))
     for f in path.glob("*"):
@@ -126,8 +130,11 @@ def load_dir(p, path: Path, allow_pickle: bool = False) -> bool:
             continue
         d = dict(d)
         d["key"] = tuple(d["key"]) if d["key"] is not None else None
+        d["side_key"] = tuple(d["side_key"]) if d.get("side_key") is not None else None
         certs.append(Certificate(**d))
     p.src, p.outs, p.certs, p.runs = src, outs, certs, meta["runs"]
+    p.sides = {name: _read_table(path / f"side_{j}", fmts[f"side_{j}"], allow_pickle)[0]
+               for j, name in enumerate(meta.get("sides", []))}
     for c, obs in zip(p.costs, meta.get("costs", [])):
         c.obs.extend(tuple(o) for o in obs)
     p.dp_rates = meta.get("dp_rates", p.dp_rates)
@@ -142,4 +149,5 @@ def load_dir(p, path: Path, allow_pickle: bool = False) -> bool:
     if meta.get("hash_backend") != HASH_BACKEND:        # hashes from another library version
         p.src = Table.of(p.src.df) if p.src is not None else None
         p.outs = [Table.of(t.df) if t is not None else None for t in p.outs]
+        p.sides = {k: Table.of(t.df) for k, t in p.sides.items()}
     return True

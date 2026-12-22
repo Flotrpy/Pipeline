@@ -294,6 +294,48 @@ def fig_v03_runtime(theme):
     return headline
 
 
+def fig_v04_joins(theme):
+    t = style(theme)
+    d = json.loads((ROOT / "results" / "v0.4" / "runtime.json").read_text())
+    df = pd.DataFrame(d["rows"])
+    df = df[df.step == "rates"]
+    for v in ("inner", "left", "opaque"):
+        df[v + "_s"] = df[v].apply(lambda x: x["seconds"])
+    g = df.groupby("routes_changed").median(numeric_only=True)
+    k1 = g.loc[1]
+    headline = (f"A 1-route rate change refreshed in {k1['inner_s']:.2f} s through the inner join, "
+                f"against {k1['full_inner_s']:.2f} s for a full recompute; the left join had to rerun "
+                f"the step ({k1['left_s']:.2f} s)")
+    sub = (f"Rate-card updates to a 2,000-row route table joined to {d['meta']['rows']:,} shipments read from "
+           f"CSV. Median of {d['meta']['reps']} refreshes. Inner join probed bilinear, left join probed left-linear.")
+    src = (f"Source: results/v0.4/runtime.json. pandas {d['meta']['pandas']}, polars {d['meta']['polars']}, "
+           f"Python {d['meta']['python']}, {d['meta']['cpus']} vCPU.")
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    top = header(fig, t, 6, headline, sub, src)
+    fig.subplots_adjust(left=0.24, right=0.93, top=top, bottom=0.72 / 4.6 + 0.04)
+    dark = theme != "light"
+    series = [("full_inner_s", "full recompute", VERMILLION if not dark else DARK_VERM, None),
+              ("opaque_s", "join as black box", GREY if not dark else "#a8a8a8", "//"),
+              ("left_s", "left join (left-linear)", GREEN if not dark else DARK_GREEN, ".."),
+              ("inner_s", "inner join (bilinear)", BLUE if not dark else DARK_BLUE, None)]
+    ks = list(g.index)
+    h = 0.2
+    xmax = max(g[c].max() for c, *_ in series) * 1.3
+    for j, k in enumerate(ks):
+        for n, (col, label, color, hatch) in enumerate(series):
+            y = j + (n - 1.5) * h
+            v = g.loc[k, col]
+            ax.barh(y, v, height=h * 0.9, color=color, hatch=hatch, edgecolor=t["bg"], linewidth=0.6)
+            ax.text(v + xmax * 0.01, y, f"{label}  {v:.2f} s", va="center", fontsize=7.5, color=t["muted"])
+    ax.set_yticks(range(len(ks)), [f"{k} route{'s' if k > 1 else ''} changed" for k in ks])
+    ax.invert_yaxis()
+    ax.set_xlim(0, xmax)
+    ax.set_xlabel("Seconds per refresh")
+    ax.grid(axis="y", visible=False)
+    save(fig, "fig6-v04-joins", theme)
+    return headline
+
+
 if __name__ == "__main__":
     for th in THEMES:
         h1 = fig_runtime(th)
@@ -301,8 +343,10 @@ if __name__ == "__main__":
         h3 = fig_v02_runtime(th)
         h4 = fig_detection(th)
         h5 = fig_v03_runtime(th) if (ROOT / "results" / "v0.3" / "runtime_vectorized.json").exists() else ""
+        h6 = fig_v04_joins(th) if (ROOT / "results" / "v0.4" / "runtime.json").exists() else ""
     print(h1)
     print(h2)
     print(h3)
     print(h4)
     print(h5)
+    print(h6)

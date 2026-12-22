@@ -1,12 +1,12 @@
 # Cleave
 
-[![tests](https://github.com/Flotrpy/Pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/Flotrpy/Pipeline/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-0.3.0-0072B2)
+[![tests](https://github.com/Flotrpy/Pipeline/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Flotrpy/Pipeline/actions/workflows/tests.yml)
+![version](https://img.shields.io/badge/version-0.4.0-0072B2)
 ![python](https://img.shields.io/badge/python-3.11%20%7C%203.13-3776AB?logo=python&logoColor=white)
 [![license](https://img.shields.io/badge/license-Apache--2.0-2EA44F)](LICENSE)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458?logo=pandas&logoColor=white)
 ![polars](https://img.shields.io/badge/polars-2.2-CD792C?logo=polars&logoColor=white)
-![tests](https://img.shields.io/badge/pytest-31%20tests-0A9EDC?logo=pytest&logoColor=white)
+![tests](https://img.shields.io/badge/pytest-40%20tests-0A9EDC?logo=pytest&logoColor=white)
 [![paper](https://img.shields.io/badge/paper-PDF%20preprint-B31B1B)](paper/cleave-paper.pdf)
 [![cite](https://img.shields.io/badge/cite-CITATION.cff-555555)](CITATION.cff)
 
@@ -77,6 +77,29 @@ Code, data generator, raw results and the paper are all in this repository.
   optimistic.
 
 ![Figure 1: refresh time vs change rate for both pipelines](figures/fig1-runtime.png)
+
+## Version 0.4: two inputs, and telling an inner join from a left join
+
+Real ETL joins facts to dimension tables, and dimensions change: one route's rate goes up. v0.4 probes steps that take two tables, `f(main, side)`, with three identities. Is it linear in the main table? Is it linear in the side table? Is it co-keyed on a column pair it finds itself? (paper §10, [results/v0.4/summary.md](results/v0.4/summary.md))
+
+```python
+Stage("enrich", lambda shipments, routes: shipments.merge(routes, on="route"), side="routes")
+p.run_file("shipments.csv", sides={"routes": routes_df})
+```
+
+| step | probed as | what a rate change does |
+|---|---|---|
+| inner join | `bilinear(route=route)` | refreshes only the matching shipments |
+| left join | `left(route=route)` | reruns the step (unmatched rows break right-linearity) |
+| semi-join, anti-join, whole-side average | `left` | reruns the step |
+| join, then normalize over everything | `global` | reruns the step |
+
+Nothing is declared: the inner/left distinction comes from running the function. Results at 1,000,000 shipments with a 2,000-row route table, from CSV:
+- **One route's rate changed:** 0.988 s through the inner join (1,036 rows passed to the join), against 1.338 s for the left join and 3.093 s for a full recompute.
+- **Probe suite:** on 11 two-input transforms, it was exact in 55 of 55 runs with duplicate injection. Without injection, a semi-join and a dedup-then-join passed as bilinear, which is unsafe.
+- **Not every case wins:** at 1% scattered fact changes, the median was above a full recompute (3.205 s vs 3.079 s).
+
+![Figure 6: rate-card updates through an inner join, a left join and a black-box join](figures/fig6-v04-joins.png)
 
 ## Version 0.3: working on the weak points
 

@@ -37,9 +37,13 @@ class Certificate:
     sample_rows: int = 0
     order_sensitive: bool = False
     combiners: Optional[dict] = None     # MERGE only: output column -> sum|max|min|first
+    side_key: Optional[tuple] = None     # two-input stages: the side table's join column
     notes: list = field(default_factory=list)
 
     def describe(self) -> str:
+        if self.kind in ("bilinear", "left"):
+            on = f"({self.key[0]}={self.side_key[0]})" if self.key and self.side_key else ""
+            return self.kind + on
         if self.kind == KEY:
             return f"key({', '.join(map(str, self.key))})"
         if self.kind == MERGE:

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+
+Two-input stages; see paper §10 and results/v0.4/.
+
+- `Stage(..., side="name")` for transforms `fn(main, side)`; side tables are passed by name to
+  `run`, `run_file` and `run_changes` (`sides={...}`), reused when omitted, diffed when passed,
+  and saved with the state.
+- `cleave.join.probe_join`: left-linearity, right-linearity and co-key search (including
+  renamed keys), with duplicate injection on both inputs. Classes `bilinear`, `left`, `global`.
+- Bilinear refresh rule restricted by the co-key; `left` stages rerun on side changes.
+- Side schema changes make the stage stale; CLI `--side NAME=PATH`.
+- Example dimension table (`make_routes`, `change_rates`, `enrich`, `enrich_left`, `region_totals`),
+  two-input probe suite and join benchmark, figure 6.
+- README tests badge pinned to `main`.
+
 ## 0.3.0 (2026-12-16)
 
 Work on the weak points named in an outside review; see paper §9 and results/v0.3/.

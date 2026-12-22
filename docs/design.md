@@ -1,6 +1,6 @@
 # Cleave design specification
 
-Version 0.3.0. This document is the reference for how Cleave behaves. The paper
+Version 0.4.0. This document is the reference for how Cleave behaves. The paper
 (`paper/cleave-paper.md`) explains why.
 
 ## 1. Terms
@@ -185,6 +185,33 @@ probe. Values are compared as strings, and a column stops being tracked once it 
 mode, seconds spent finding the change, chunks parsed, per-stage mode, rows recomputed,
 probe and audit outcomes) plus a local timestamp. `cleave log` prints them.
 
+## 6c. Two-input stages (v0.4)
+
+`Stage(name, fn, side="routes")` declares a stage whose transform is `fn(main, side)`. `main`
+is the previous stage's output (or the source), and `side` is a table passed by name:
+`run(df, sides={"routes": routes_df})`, also `run_file` and `run_changes`. A side that is
+not passed is reused unchanged. Side tables are hashed and diffed on every run they are
+passed, so they are meant to be dimension-sized.
+
+**Probe** (`cleave/join.py`). Up to 4,000 main rows and 20,000 side rows are sampled, and
+duplicate injection is applied to both. Determinism and order are checked as in §5. Then:
+1. *Left-linear:* 8 random splits of the main sample plus a single-row split; every split
+   must satisfy `f(A1,B) + f(A2,B) == f(A,B)`. Otherwise `global`.
+2. *Right-linear:* the same over splits of the side sample. If it holds the stage is
+   `bilinear`, otherwise `left`.
+3. *Co-key:* candidate pairs (column `a` of main, column `b` of side) are same-named
+   columns, then pairs where at least half of `b`'s distinct values occur in `a`. For each
+   pair, finest first, 8 random subsets `K` of the shared values must satisfy
+   `f(A|a∈K, B|b∈K) + f(A|a∉K, B|b∉K) == f(A,B)`. The first passing pair is the co-key.
+
+**Refresh.** For `bilinear`, with main change (IA, DA) and side change (IB, DB):
+`f(A',B') = f(A,B) − f(DA, B) + f(IA, B) − f(A', DB) + f(A', IB)`, where `B` is the old side
+and `A'` the new main input. With a co-key, each term's other argument is restricted to the
+term's key values. A `left` stage refreshes main changes the same way, but any side change
+recomputes it (`full(side)`). `global` always recomputes. The cost model compares the rows
+passed to `f` with a full call. A side table whose schema changes makes the stage stale
+(full recompute and reprobe). Delta probing does not cover two-input stages yet; audits do.
+
 ## 7. State
 
 `Pipeline.save(dir)` (v0.3) writes a directory: `meta.json` (format version, stage names,
@@ -195,7 +222,7 @@ moved into place. A table Parquet cannot hold (non-string column names, mixed Py
 objects) is pickled with a warning, and loading it needs `allow_pickle=True`. A path ending
 in `.pkl` still uses the v0.2 single-file pickle (deprecated), which pickles certificates,
 every stage output, the source snapshot, the run counter, the cost-model observations,
-`HASH_BACKEND` and the stage names. `load`
+`HASH_BACKEND` and the stage names (v0.4: plus `side_<j>.parquet` for side tables). `load`
 ignores (with a warning, returning `False`) state saved for a different list of stages, so
 adding or removing a stage leads to a full run instead of stale or misaligned outputs. Memory and disk use are about the size of the source
 plus every intermediate output.
@@ -208,16 +235,18 @@ do that for state you created.
 
 ```
 cleave probe --pipeline FILE.py --input DATA.csv|.parquet [--seed N]
-cleave run   --pipeline FILE.py --input DATA.csv|.parquet [--state .cleave/state] [--output OUT] [--audit-rate 0.05]
+cleave run   --pipeline FILE.py --input DATA.csv|.parquet [--side NAME=PATH ...] [--state .cleave/state] [--output OUT] [--audit-rate 0.05]
 cleave run   --pipeline FILE.py --inserted NEW.csv --deleted GONE.csv [--state .cleave/state]
 cleave log   [--state .cleave/state] [--last 20]
 ```
 
 `FILE.py` must define `STAGES = [Stage(...), ...]`. Parquet needs `pyarrow`.
 
-## 9. Not supported (v0.3)
+## 9. Not supported (v0.4)
 
-- stages with two changing inputs (joins between two changing tables);
+- more than two inputs per stage, or two inputs that both come from the pipeline (a side table
+  is always an external table passed by name);
+- delta probing of two-input stages;
 - chunked reads of formats other than newline-delimited CSV (Parquet and in-memory frames
   are hashed in full each run, unless changes are given with `run_changes`);
 - connectors, retries, scheduling and distributed execution: Cleave is a library a

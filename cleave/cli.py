@@ -59,17 +59,23 @@ def cmd_run(a) -> int:
     p = Pipeline(_load_stages(a.pipeline), audit_rate=a.audit_rate, seed=a.seed,
                  log_path=None if a.no_log else state / "runs.jsonl")
     p.load(state)
+    sides = {}
+    for spec in a.side:
+        name, _, path = spec.partition("=")
+        if not path:
+            raise SystemExit(f"--side expects name=path, got {spec!r}")
+        sides[name] = _read(path)
     if a.inserted or a.deleted:                 # known changes (CDC): no change detection
         cols = p.src.df.columns if p.src is not None else None
         empty = pd.DataFrame(columns=cols) if cols is not None else pd.DataFrame()
         rep = p.run_changes(_read(a.inserted) if a.inserted else empty,
-                            _read(a.deleted) if a.deleted else empty)
+                            _read(a.deleted) if a.deleted else empty, sides=sides)
     elif not a.input:
         raise SystemExit("give --input, or --inserted/--deleted")
     elif Path(a.input).suffix == ".csv":
-        rep = p.run_file(a.input)               # unchanged chunks are never parsed
+        rep = p.run_file(a.input, sides=sides)  # unchanged chunks are never parsed
     else:
-        rep = p.run(_read(a.input))
+        rep = p.run(_read(a.input), sides=sides)
     p.save(state)
     if a.output:
         _write(p.output, a.output)
@@ -106,6 +112,8 @@ def main(argv=None) -> int:
     rn.add_argument("--deleted", help="known deleted rows (.csv/.parquet), instead of --input")
     rn.add_argument("--state", default=".cleave/state", help="state directory")
     rn.add_argument("--no-log", action="store_true", help="do not append to <state>/runs.jsonl")
+    rn.add_argument("--side", action="append", default=[], metavar="NAME=PATH",
+                    help="a side table for two-input stages (repeatable); omitted sides are reused unchanged")
     rn.add_argument("--output")
     rn.add_argument("--audit-rate", type=float, default=0.05)
     rn.add_argument("--seed", type=int, default=0)

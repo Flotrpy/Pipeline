@@ -16,6 +16,7 @@ import pandas as pd
 
 from .bag import HASH_BACKEND, Table, apply, bag_equal, diff, row_hashes
 from .probe import GLOBAL, KEY, MERGE, ROW, Certificate, fingerprint, merge_frames, probe
+from .join import BILINEAR, LEFT, probe_join
 from .source import ChunkIndex, scan_csv
 
 
@@ -26,6 +27,7 @@ class Stage:
     kind: Optional[str] = None        # force a class instead of probing
     key: Optional[tuple] = None
     combiners: Optional[dict] = None  # with kind="merge"
+    side: Optional[str] = None        # v0.4: name of a side table; fn is then fn(main, side)
 
 
 @dataclass
@@ -187,6 +189,7 @@ class Pipeline:
         self.dp_rates = [1.0] * len(stages)
         self.seen: list[dict] = [{} for _ in stages]     # stage -> column -> set of str values
         self.src: Optional[Table] = None
+        self.sides: dict = {}                          # side table name -> stored Table
         self.chunks: Optional[ChunkIndex] = None
         self.runs = 0
 
@@ -237,9 +240,15 @@ class Pipeline:
         return self.outs[-1].df
 
     # ---------------------------------------------------------------- helpers
-    def _call(self, i: int, df: pd.DataFrame) -> pd.DataFrame:
+    def _call(self, i: int, df: pd.DataFrame, side: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+        st = self.stages[i]
         t = time.perf_counter()
-        out = self.stages[i].fn(df.reset_index(drop=True))
+        if st.side is None:
+            out = st.fn(df.reset_index(drop=True))
+        else:
+            if side is None:
+                side = self._side_new[st.side].df
+            out = st.fn(df.reset_index(drop=True), side.reset_index(drop=True))
         self.costs[i].observe(len(df), time.perf_counter() - t)
         return out
 
@@ -249,6 +258,9 @@ class Pipeline:
         if st.kind is not None:
             return Certificate(st.kind, key=st.key, fingerprint=fingerprint(st.fn),
                                combiners=st.combiners, notes=["declared"])
+        if st.side is not None:
+            kw = {k: v for k, v in self.probe_kwargs.items() if k in ("sample_rows", "trials", "augment", "seed")}
+            return probe_join(st.fn, inp, self._side_new[st.side].df, **kw)
         return probe(st.fn, inp, extra=extra, **self.probe_kwargs)
 
     def _full(self, i, inp_new, old_out):
@@ -286,9 +298,12 @@ class Pipeline:
     def _schema(self, df: pd.DataFrame) -> dict:
         return {str(c): str(t) for c, t in df.dtypes.items()}
 
-    def run(self, source: pd.DataFrame) -> RunReport:
-        """Refresh from a full export held in memory (changes found by row hashing)."""
+    def run(self, source: pd.DataFrame, sides: Optional[dict] = None) -> RunReport:
+        """Refresh from a full export held in memory (changes found by row hashing).
+        `sides` maps side-table names to their current DataFrames; a side that is not
+        passed is taken as unchanged."""
         t0 = time.perf_counter()
+        self._load_sides(sides)
         src_new = Table.of(source)
         first = self.src is None or self._schema(self.src.df) != self._schema(src_new.df)
         note = "" if self.src is None or not first else "source schema changed: full run"
@@ -297,12 +312,14 @@ class Pipeline:
         return self._propagate(src_new, ins, dele, first, t0, "hash" if not first else "full",
                                time.perf_counter() - t0, note)
 
-    def run_changes(self, inserted: pd.DataFrame, deleted: pd.DataFrame) -> RunReport:
+    def run_changes(self, inserted: pd.DataFrame, deleted: pd.DataFrame,
+                    sides: Optional[dict] = None) -> RunReport:
         """Refresh from known changes (a CDC feed): no change detection at all.
         `deleted` rows must exist in the stored source; an update is a delete plus an insert."""
         if self.src is None:
             raise ValueError("run_changes needs a first full run(); there is no stored source")
         t0 = time.perf_counter()
+        self._load_sides(sides)
         ins_t = Table.of(inserted if len(inserted) else self.src.df.iloc[0:0])
         del_t = Table.of(deleted if len(deleted) else self.src.df.iloc[0:0])
         for t in (ins_t, del_t):
@@ -315,15 +332,16 @@ class Pipeline:
         self.chunks = None
         return self._propagate(src_new, ins, dele, False, t0, "changes", time.perf_counter() - t0, "")
 
-    def run_file(self, path: str | Path, avg_lines: int = 64) -> RunReport:
+    def run_file(self, path: str | Path, avg_lines: int = 64, sides: Optional[dict] = None) -> RunReport:
         """Refresh from a CSV export on disk. Unchanged content-defined chunks of
         the file are never parsed or hashed (v0.3). Falls back to a full read for
         layouts chunking does not support (quoted newlines, CRLF, blank lines)."""
         t0 = time.perf_counter()
+        self._load_sides(sides)
         try:
             res = scan_csv(path, self.src if self.chunks else None, self.chunks, avg_lines)
         except ValueError as e:
-            rep = self.run(pd.read_csv(path))
+            rep = self.run(pd.read_csv(path), sides)
             rep.note = f"chunking unsupported ({e}); read in full"
             return rep
         src_new = res.source
@@ -342,9 +360,37 @@ class Pipeline:
         rep.chunks_total, rep.chunks_parsed = res.chunks_total, res.chunks_parsed
         return rep
 
+    def _load_sides(self, sides: Optional[dict]) -> None:
+        """Hash the side tables passed in; unpassed ones are reused unchanged."""
+        sides = sides or {}
+        needed = {st.side for st in self.stages if st.side is not None}
+        unknown = set(sides) - needed
+        if unknown:
+            raise ValueError(f"no stage uses side table(s) {sorted(unknown)}")
+        self._side_new = {}
+        for name in needed:
+            if name in sides:
+                self._side_new[name] = Table.of(sides[name])
+            elif name in self.sides:
+                self._side_new[name] = self.sides[name]
+            else:
+                raise ValueError(f"side table {name!r} was never given")
+
+    def _side_delta(self, name):
+        """(old, new, inserted, deleted, fresh); fresh means no comparable old table."""
+        new, old = self._side_new[name], self.sides.get(name)
+        if old is None or self._schema(old.df) != self._schema(new.df):
+            return old, new, None, None, True
+        if old is new:
+            e = Table.empty_like(new)
+            return old, new, e, e, False
+        ins, dele = diff(old, new)
+        return old, new, ins, dele, False
+
     def _propagate(self, src_new, ins, dele, first, t0, source_mode, source_seconds, note) -> RunReport:
         if first:
             self.certs = [None] * len(self.stages)
+        side_info = {name: self._side_delta(name) for name in self._side_new}
         report = RunReport(self.runs, -1 if first else len(ins) + len(dele), 0.0,
                            source_mode=source_mode, source_seconds=source_seconds, note=note)
 
@@ -353,6 +399,9 @@ class Pipeline:
             ts = time.perf_counter()
             cert = self.certs[i]
             stale = cert is None or cert.fingerprint != fingerprint(st.fn)
+            sd = side_info.get(st.side) if st.side is not None else None
+            if sd is not None and sd[4]:          # side table new or its schema changed
+                stale = True
             if first or stale or self.outs[i] is None:
                 out = Table.of(self._call(i, inp_new.df))
                 if stale:
@@ -371,13 +420,19 @@ class Pipeline:
 
             rep = StageReport(st.name, cert.describe(), cert.kind, delta_in=len(ins) + len(dele))
             old_out = self.outs[i]
-            if len(ins) == 0 and len(dele) == 0:
+            side_changed = sd is not None and (len(sd[2]) + len(sd[3])) > 0
+            if sd is not None:
+                rep.delta_in += len(sd[2]) + len(sd[3])
+            if len(ins) == 0 and len(dele) == 0 and not side_changed:
                 rep.mode = "skip"
                 report.stages.append(rep)
                 inp_old, inp_new = old_out, old_out
                 continue
 
-            new_out, out_ins, out_del = self._incremental(i, cert, inp_old, inp_new, ins, dele, old_out, rep)
+            if st.side is not None:
+                new_out, out_ins, out_del = self._incremental_join(i, cert, inp_new, ins, dele, sd, old_out, rep)
+            else:
+                new_out, out_ins, out_del = self._incremental(i, cert, inp_old, inp_new, ins, dele, old_out, rep)
 
             if rep.mode in (ROW, KEY, MERGE) and len(ins):
                 novel = self.adaptive and self._novel(i, ins)
@@ -424,6 +479,8 @@ class Pipeline:
             inp_old, inp_new = old_out, new_out
 
         self.src = src_new
+        for name, t in self._side_new.items():
+            self.sides[name] = t
         self.runs += 1
         report.seconds = time.perf_counter() - t0
         if self.log_path is not None:
@@ -431,6 +488,63 @@ class Pipeline:
             with open(self.log_path, "a") as fh:
                 fh.write(json.dumps(report.to_dict()) + "\n")
         return report
+
+    def _incremental_join(self, i, cert, inp_new, ins, dele, sd, old_out, rep):
+        """Two-input refresh. BILINEAR:
+        f(A',B') = f(A,B) - f(DA,B) + f(IA,B) - f(A',DB) + f(A',IB),
+        with each second argument restricted to the co-key values when known."""
+        side_old, side_new, s_ins, s_del, _ = sd
+        side_changed = len(s_ins) + len(s_del) > 0
+        if cert.kind not in (BILINEAR, LEFT) or (cert.kind == LEFT and side_changed):
+            rep.mode = "full(side)" if cert.kind == LEFT else "global"
+            rep.rows_recomputed = len(inp_new)
+            return self._full(i, inp_new, old_out)
+        ca = cert.key[0] if cert.key else None
+        cb = cert.side_key[0] if cert.side_key else None
+
+        def side_for(X: pd.DataFrame) -> pd.DataFrame:        # B restricted to X's keys
+            if ca is None:
+                return side_old.df
+            return side_old.df[side_old.df[cb].isin(X[ca].unique()).to_numpy()]
+
+        def main_for(Y: pd.DataFrame) -> pd.DataFrame:        # A' restricted to Y's keys
+            if ca is None:
+                return inp_new.df
+            return inp_new.df[inp_new.df[ca].isin(Y[cb].unique()).to_numpy()]
+
+        terms = []                                             # (sign, main part, side part)
+        if len(dele):
+            terms.append((-1, dele.df, side_for(dele.df)))
+        if len(ins):
+            terms.append((+1, ins.df, side_for(ins.df)))
+        if side_changed:
+            if len(s_del):
+                terms.append((-1, main_for(s_del.df), s_del.df))
+            if len(s_ins):
+                terms.append((+1, main_for(s_ins.df), s_ins.df))
+        n_rec = sum(len(a) for _, a, _ in terms)
+        if self._cheaper_full(i, len(terms), n_rec, len(inp_new)):
+            rep.mode, rep.rows_recomputed = "full(cost)", len(inp_new)
+            return self._full(i, inp_new, old_out)
+        rep.rows_recomputed = n_rec
+        add, rem = [], []
+        try:
+            for sign, a, b in terms:
+                if len(a) == 0:
+                    continue
+                out = self._call(i, a, b)
+                (add if sign > 0 else rem).append(out)
+        except Exception as e:                                 # f could not run on a part
+            rep.mode, rep.note = "fallback", f"partial call failed ({type(e).__name__})"
+            return self._full(i, inp_new, old_out)
+        a_t = Table.of(pd.concat(add, ignore_index=True)) if add else Table.empty_like(old_out)
+        r_t = Table.of(pd.concat(rem, ignore_index=True)) if rem else Table.empty_like(old_out)
+        out_ins, out_del = diff(r_t, a_t)
+        new_out, missing = apply(old_out, out_ins, out_del)
+        if missing:
+            rep.mode, rep.note = "fallback", f"{missing} delta rows not found in stored output"
+            return self._full(i, inp_new, old_out)
+        return new_out, out_ins, out_del
 
     def _cheaper_full(self, i: int, calls: int, rows_inc: int, rows_full: int) -> bool:
         if not self.use_cost_model:
@@ -567,9 +681,9 @@ class Pipeline:
         return ok, (None if ok else pd.concat([S, X], ignore_index=True))
 
 
-def full_run(stages: list[Stage], source: pd.DataFrame) -> pd.DataFrame:
+def full_run(stages: list[Stage], source: pd.DataFrame, sides: Optional[dict] = None) -> pd.DataFrame:
     """Baseline: recompute every stage from scratch."""
     df = source
     for st in stages:
-        df = st.fn(df)
+        df = st.fn(df) if st.side is None else st.fn(df, (sides or {})[st.side])
     return df
